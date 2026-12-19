@@ -447,6 +447,7 @@ function mountMusic(content) {
 
   function render() {
     const track = TRACKS[trackIndex];
+    content.querySelector('.music-app').classList.toggle('playing', playing);
     content.querySelectorAll('[data-track-index]').forEach(item => {
       item.classList.toggle('active', Number(item.dataset.trackIndex) === trackIndex);
     });
@@ -682,7 +683,7 @@ function startDrag(event, id) {
 
   function onMove(moveEvent) {
     const maxLeft = Math.max(0, layerRect.width - win.el.offsetWidth);
-    const maxTop = Math.max(0, layerRect.height - 42);
+    const maxTop = Math.max(0, layerRect.height - 46);
     const left = Math.max(-win.el.offsetWidth + 90, Math.min(maxLeft, startLeft + moveEvent.clientX - startX));
     const top = Math.max(0, Math.min(maxTop, startTop + moveEvent.clientY - startY));
     win.el.style.left = `${left}px`;
