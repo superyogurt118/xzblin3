@@ -1,0 +1,794 @@
+'use strict';
+
+const screenEl = document.getElementById('screen');
+const wallpaperEl = document.getElementById('wallpaper');
+const statusTimeEl = document.getElementById('statusTime');
+const widgetWeekdayEl = document.getElementById('widgetWeekday');
+const widgetDateEl = document.getElementById('widgetDate');
+const homeScreenEl = document.getElementById('homeScreen');
+const appGridEl = document.getElementById('appGrid');
+const windowsLayerEl = document.getElementById('windowsLayer');
+const dockEl = document.getElementById('dock');
+const homeIndicatorEl = document.getElementById('homeIndicator');
+
+const ICONS = {
+  notes: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M15 3v4h4M9 11h6M9 15h6"/></svg>`,
+  calculator: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>`,
+  weather: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M9 2v2M9 12v2M3 8h2M13 8h2M4.8 3.8l1.4 1.4M11.8 10.8l1.4 1.4M4.8 12.2l1.4-1.4M11.8 5.2l1.4-1.4"/><path d="M8 20h9a3 3 0 0 0 0-6 5 5 0 0 0-9.6 1.5A2.5 2.5 0 0 0 8 20z"/></svg>`,
+  music: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>`,
+  photos: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a5 5 0 0 1 5 5c0 2.8-2.2 5-5 5S7 9.8 7 7a5 5 0 0 1 5-5zM22 12a5 5 0 0 1-5 5c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5zM12 22a5 5 0 0 1-5-5c0-2.8 2.2-5 5-5s5 2.2 5 5a5 5 0 0 1-5 5zM2 12a5 5 0 0 1 5-5c2.8 0 5 2.2 5 5s-2.2 5-5 5a5 5 0 0 1-5-5z" opacity=".92"/></svg>`,
+  settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`
+};
+
+const APPS = [
+  { id: 'notes', name: 'Заметки', icon: 'notes', iconClass: 'icon-notes', width: 680, height: 440, mount: mountNotes },
+  { id: 'calculator', name: 'Калькулятор', icon: 'calculator', iconClass: 'icon-calculator', width: 360, height: 500, mount: mountCalculator },
+  { id: 'weather', name: 'Погода', icon: 'weather', iconClass: 'icon-weather', width: 480, height: 430, mount: mountWeather },
+  { id: 'music', name: 'Музыка', icon: 'music', iconClass: 'icon-music', width: 640, height: 430, mount: mountMusic },
+  { id: 'photos', name: 'Фото', icon: 'photos', iconClass: 'icon-photos', width: 560, height: 460, mount: mountPhotos },
+  { id: 'settings', name: 'Настройки', icon: 'settings', iconClass: 'icon-settings', width: 520, height: 480, mount: mountSettings },
+  { id: 'clock', name: 'Часы', icon: 'clock', iconClass: 'icon-clock', width: 520, height: 420, mount: mountClock }
+];
+
+const DOCK_IDS = ['notes', 'calculator', 'music', 'photos', 'settings'];
+const openWindows = new Map();
+let activeWindowId = null;
+let zCounter = 20;
+let settings = loadSettings();
+
+const HTML_ESCAPES = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+};
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => HTML_ESCAPES[character]);
+}
+
+function appIconMarkup(app) {
+  return `<span class="app-icon ${app.iconClass}">${ICONS[app.icon]}</span>`;
+}
+
+function launchButton(app, inDock = false) {
+  return `<button class="app-launch" data-app-id="${app.id}" aria-label="Открыть ${app.name}">
+    ${appIconMarkup(app)}
+    <span class="app-name">${app.name}</span>
+    ${inDock ? '<span class="dock-indicator"></span>' : ''}
+  </button>`;
+}
+
+function renderLaunchers() {
+  appGridEl.innerHTML = APPS.map(app => launchButton(app)).join('');
+  dockEl.innerHTML = DOCK_IDS
+    .map(id => APPS.find(app => app.id === id))
+    .filter(Boolean)
+    .map(app => launchButton(app, true))
+    .join('');
+}
+
+function updateClocks() {
+  const now = new Date();
+  const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  statusTimeEl.textContent = time;
+  widgetWeekdayEl.textContent = now.toLocaleDateString('ru-RU', { weekday: 'long' });
+  widgetDateEl.textContent = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  document.querySelectorAll('[data-clock-time]').forEach(element => {
+    element.textContent = time;
+  });
+  document.querySelectorAll('[data-clock-date]').forEach(element => {
+    element.textContent = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  });
+  document.querySelectorAll('[data-world-time]').forEach(element => {
+    element.textContent = now.toLocaleTimeString('en-GB', {
+      timeZone: element.dataset.worldTime,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+  });
+}
+
+function loadSettings() {
+  const defaults = { dark: false, reduceMotion: false, wallpaper: 'aurora' };
+  try {
+    const saved = JSON.parse(localStorage.getItem('ipados-settings') || '{}');
+    return { ...defaults, ...(saved && typeof saved === 'object' ? saved : {}) };
+  } catch {
+    return defaults;
+  }
+}
+
+function applySettings() {
+  screenEl.classList.toggle('dark', Boolean(settings.dark));
+  screenEl.classList.toggle('reduce-motion', Boolean(settings.reduceMotion));
+  wallpaperEl.className = `wallpaper wallpaper-${settings.wallpaper}`;
+  try {
+    localStorage.setItem('ipados-settings', JSON.stringify(settings));
+  } catch {
+  }
+}
+
+function loadNotes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('ipados-notes') || 'null');
+    if (Array.isArray(saved) && saved.length > 0) {
+      return saved;
+    }
+  } catch {
+  }
+  return [
+    {
+      id: 1,
+      title: 'Добро пожаловать',
+      text: 'Это рабочая заметка iPadOS-симулятора. Измените текст или создайте новую заметку.'
+    }
+  ];
+}
+
+function mountNotes(content) {
+  let notes = loadNotes();
+  let selectedId = notes[0].id;
+  content.innerHTML = `
+    <div class="notes-app">
+      <aside class="notes-sidebar">
+        <button class="new-note" type="button">+ Новая заметка</button>
+        <div class="note-list"></div>
+      </aside>
+      <section class="note-editor">
+        <input class="note-title-input" aria-label="Заголовок заметки" placeholder="Заголовок">
+        <textarea class="note-text-input" aria-label="Текст заметки" placeholder="Начните писать..."></textarea>
+        <span class="note-status">Сохранено локально</span>
+      </section>
+    </div>`;
+  const listEl = content.querySelector('.note-list');
+  const titleInput = content.querySelector('.note-title-input');
+  const textInput = content.querySelector('.note-text-input');
+
+  function selectedNote() {
+    return notes.find(note => note.id === selectedId) || notes[0];
+  }
+
+  function saveNotes() {
+    try {
+      localStorage.setItem('ipados-notes', JSON.stringify(notes));
+    } catch {
+    }
+  }
+
+  function renderList() {
+    listEl.innerHTML = notes.map(note => `
+      <button class="note-list-item ${note.id === selectedId ? 'active' : ''}" data-note-id="${note.id}" type="button">
+        <span class="note-list-title">${escapeHtml(note.title || 'Без названия')}</span>
+        <span class="note-list-preview">${escapeHtml(note.text.slice(0, 60) || 'Нет текста')}</span>
+      </button>`).join('');
+  }
+
+  function renderEditor() {
+    const note = selectedNote();
+    selectedId = note.id;
+    titleInput.value = note.title;
+    textInput.value = note.text;
+  }
+
+  content.querySelector('.new-note').addEventListener('click', () => {
+    const note = { id: Date.now(), title: 'Новая заметка', text: '' };
+    notes.unshift(note);
+    selectedId = note.id;
+    saveNotes();
+    renderList();
+    renderEditor();
+    titleInput.focus();
+  });
+
+  listEl.addEventListener('click', event => {
+    const item = event.target.closest('[data-note-id]');
+    if (!item) {
+      return;
+    }
+    selectedId = Number(item.dataset.noteId);
+    renderList();
+    renderEditor();
+  });
+
+  titleInput.addEventListener('input', () => {
+    const note = selectedNote();
+    note.title = titleInput.value;
+    saveNotes();
+    renderList();
+  });
+
+  textInput.addEventListener('input', () => {
+    const note = selectedNote();
+    note.text = textInput.value;
+    saveNotes();
+    renderList();
+  });
+
+  renderList();
+  renderEditor();
+}
+
+function mountCalculator(content) {
+  let current = '0';
+  let previous = null;
+  let operator = null;
+  let waitingForOperand = false;
+  content.innerHTML = `
+    <div class="calculator-app">
+      <output class="calc-display" aria-live="polite">0</output>
+      <div class="calc-keys">
+        <button class="calc-key function" data-action="clear" type="button">C</button>
+        <button class="calc-key function" data-action="sign" type="button">±</button>
+        <button class="calc-key function" data-action="percent" type="button">%</button>
+        <button class="calc-key operator" data-action="operator" data-value="divide" type="button">÷</button>
+        <button class="calc-key" data-digit="7" type="button">7</button>
+        <button class="calc-key" data-digit="8" type="button">8</button>
+        <button class="calc-key" data-digit="9" type="button">9</button>
+        <button class="calc-key operator" data-action="operator" data-value="multiply" type="button">×</button>
+        <button class="calc-key" data-digit="4" type="button">4</button>
+        <button class="calc-key" data-digit="5" type="button">5</button>
+        <button class="calc-key" data-digit="6" type="button">6</button>
+        <button class="calc-key operator" data-action="operator" data-value="subtract" type="button">−</button>
+        <button class="calc-key" data-digit="1" type="button">1</button>
+        <button class="calc-key" data-digit="2" type="button">2</button>
+        <button class="calc-key" data-digit="3" type="button">3</button>
+        <button class="calc-key operator" data-action="operator" data-value="add" type="button">+</button>
+        <button class="calc-key wide" data-digit="0" type="button">0</button>
+        <button class="calc-key" data-action="decimal" type="button">.</button>
+        <button class="calc-key operator" data-action="equals" type="button">=</button>
+      </div>
+    </div>`;
+  const displayEl = content.querySelector('.calc-display');
+
+  function updateDisplay() {
+    displayEl.textContent = current;
+  }
+
+  function clearAll() {
+    current = '0';
+    previous = null;
+    operator = null;
+    waitingForOperand = false;
+    updateDisplay();
+  }
+
+  function inputDigit(digit) {
+    if (waitingForOperand || current === 'Ошибка') {
+      current = digit;
+      waitingForOperand = false;
+    } else if (current === '0') {
+      current = digit;
+    } else if (current.replace(/[-.]/g, '').length < 12) {
+      current += digit;
+    }
+    updateDisplay();
+  }
+
+  function inputDecimal() {
+    if (waitingForOperand || current === 'Ошибка') {
+      current = '0.';
+      waitingForOperand = false;
+    } else if (!current.includes('.')) {
+      current += '.';
+    }
+    updateDisplay();
+  }
+
+  function calculate(a, b, operation) {
+    let result = b;
+    if (operation === 'add') {
+      result = a + b;
+    } else if (operation === 'subtract') {
+      result = a - b;
+    } else if (operation === 'multiply') {
+      result = a * b;
+    } else if (operation === 'divide') {
+      result = b === 0 ? NaN : a / b;
+    }
+    if (!Number.isFinite(result)) {
+      return 'Ошибка';
+    }
+    return String(Math.round((result + Number.EPSILON) * 1e10) / 1e10);
+  }
+
+  function chooseOperator(nextOperator) {
+    const inputValue = Number(current);
+    if (!Number.isFinite(inputValue)) {
+      clearAll();
+      return;
+    }
+    if (operator && waitingForOperand) {
+      operator = nextOperator;
+      return;
+    }
+    if (previous === null) {
+      previous = inputValue;
+    } else if (operator) {
+      const result = calculate(previous, inputValue, operator);
+      if (result === 'Ошибка') {
+        current = result;
+        previous = null;
+        operator = null;
+        waitingForOperand = true;
+        updateDisplay();
+        return;
+      }
+      current = result;
+      previous = Number(result);
+    }
+    operator = nextOperator;
+    waitingForOperand = true;
+  }
+
+  function equals() {
+    if (operator === null || previous === null || waitingForOperand) {
+      return;
+    }
+    const result = calculate(previous, Number(current), operator);
+    current = result;
+    previous = null;
+    operator = null;
+    waitingForOperand = true;
+    updateDisplay();
+  }
+
+  content.querySelector('.calc-keys').addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) {
+      return;
+    }
+    if (button.dataset.digit !== undefined) {
+      inputDigit(button.dataset.digit);
+      return;
+    }
+    const action = button.dataset.action;
+    if (action === 'clear') {
+      clearAll();
+    } else if (action === 'decimal') {
+      inputDecimal();
+    } else if (action === 'operator') {
+      chooseOperator(button.dataset.value);
+    } else if (action === 'equals') {
+      equals();
+    } else if (action === 'sign') {
+      if (current !== '0' && current !== 'Ошибка') {
+        current = current.startsWith('-') ? current.slice(1) : `-${current}`;
+        updateDisplay();
+      }
+    } else if (action === 'percent') {
+      const value = Number(current) / 100;
+      current = Number.isFinite(value) ? String(value) : 'Ошибка';
+      updateDisplay();
+    }
+  });
+}
+
+const WEATHER_DATA = [
+  { city: 'Москва', country: 'Россия', temp: 21, condition: 'Ясно', forecast: [['Пн', '24°'], ['Вт', '23°'], ['Ср', '19°'], ['Чт', '20°'], ['Пт', '22°']] },
+  { city: 'Лондон', country: 'Великобритания', temp: 14, condition: 'Переменная облачность', forecast: [['Пн', '15°'], ['Вт', '13°'], ['Ср', '12°'], ['Чт', '14°'], ['Пт', '16°']] },
+  { city: 'Нью-Йорк', country: 'США', temp: 26, condition: 'Солнечно', forecast: [['Пн', '27°'], ['Вт', '28°'], ['Ср', '26°'], ['Чт', '25°'], ['Пт', '27°']] }
+];
+
+function mountWeather(content) {
+  let weatherIndex = 0;
+
+  function render() {
+    const weather = WEATHER_DATA[weatherIndex];
+    content.innerHTML = `
+      <div class="weather-app">
+        <div class="weather-top">
+          <button class="weather-city-button" type="button" title="Сменить город">
+            ${weather.city}
+            <span>${weather.country} · нажмите, чтобы сменить</span>
+          </button>
+          <span class="weather-main-icon">${ICONS.weather}</span>
+        </div>
+        <p class="weather-temp">${weather.temp}°</p>
+        <p class="weather-condition">${weather.condition}</p>
+        <div class="weather-forecast">
+          ${weather.forecast.map(([day, temp]) => `<div class="forecast-day"><span>${day}</span><strong>${temp}</strong></div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  content.addEventListener('click', event => {
+    if (event.target.closest('.weather-city-button')) {
+      weatherIndex = (weatherIndex + 1) % WEATHER_DATA.length;
+      render();
+    }
+  });
+
+  render();
+}
+
+const TRACKS = [
+  { title: 'Midnight City', artist: 'M83', duration: 243, art: 'music-art-0' },
+  { title: 'Sunset Lover', artist: 'Petit Biscuit', duration: 238, art: 'music-art-1' },
+  { title: 'Nightcall', artist: 'Kavinsky', duration: 258, art: 'music-art-2' }
+];
+
+function formatTime(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+}
+
+function mountMusic(content) {
+  let trackIndex = 0;
+  let playing = false;
+  let elapsed = 0;
+  content.innerHTML = `
+    <div class="music-app">
+      <aside class="track-list">
+        <h3>Плейлист</h3>
+        ${TRACKS.map((track, index) => `
+          <button class="track-item" data-track-index="${index}" type="button">
+            <strong>${track.title}</strong>
+            <span>${track.artist}</span>
+          </button>`).join('')}
+      </aside>
+      <section class="player">
+        <div class="album-art music-art-0" data-album-art></div>
+        <h2 class="player-title" data-track-title></h2>
+        <p class="player-artist" data-track-artist></p>
+        <div class="player-progress" data-progress role="slider" aria-label="Позиция трека" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="player-progress-fill" data-progress-fill></div>
+        </div>
+        <div class="player-time"><span data-elapsed>0:00</span><span data-duration></span></div>
+        <div class="player-controls">
+          <button data-music-action="prev" aria-label="Предыдущий трек" type="button">⏮</button>
+          <button class="play-toggle" data-music-action="toggle" aria-label="Воспроизвести" type="button">▶</button>
+          <button data-music-action="next" aria-label="Следующий трек" type="button">⏭</button>
+        </div>
+      </section>
+    </div>`;
+
+  function render() {
+    const track = TRACKS[trackIndex];
+    content.querySelectorAll('[data-track-index]').forEach(item => {
+      item.classList.toggle('active', Number(item.dataset.trackIndex) === trackIndex);
+    });
+    content.querySelector('[data-album-art]').className = `album-art ${track.art}`;
+    content.querySelector('[data-track-title]').textContent = track.title;
+    content.querySelector('[data-track-artist]').textContent = track.artist;
+    content.querySelector('[data-duration]').textContent = formatTime(track.duration);
+    content.querySelector('[data-elapsed]').textContent = formatTime(elapsed);
+    const progress = Math.min(100, (elapsed / track.duration) * 100);
+    content.querySelector('[data-progress-fill]').style.width = `${progress}%`;
+    content.querySelector('[data-progress]').setAttribute('aria-valuenow', String(Math.round(progress)));
+    const toggle = content.querySelector('[data-music-action="toggle"]');
+    toggle.textContent = playing ? '❚❚' : '▶';
+    toggle.setAttribute('aria-label', playing ? 'Пауза' : 'Воспроизвести');
+  }
+
+  function selectTrack(index) {
+    trackIndex = (index + TRACKS.length) % TRACKS.length;
+    elapsed = 0;
+    playing = true;
+    render();
+  }
+
+  content.addEventListener('click', event => {
+    const trackItem = event.target.closest('[data-track-index]');
+    if (trackItem) {
+      selectTrack(Number(trackItem.dataset.trackIndex));
+      return;
+    }
+    const actionButton = event.target.closest('[data-music-action]');
+    if (!actionButton) {
+      return;
+    }
+    const action = actionButton.dataset.musicAction;
+    if (action === 'toggle') {
+      playing = !playing;
+    } else if (action === 'next') {
+      selectTrack(trackIndex + 1);
+      return;
+    } else if (action === 'prev') {
+      selectTrack(trackIndex - 1);
+      return;
+    }
+    render();
+  });
+
+  content.querySelector('[data-progress]').addEventListener('click', event => {
+    const progressEl = event.currentTarget;
+    const rect = progressEl.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    elapsed = Math.floor(ratio * TRACKS[trackIndex].duration);
+    render();
+  });
+
+  const timer = setInterval(() => {
+    if (!content.isConnected) {
+      clearInterval(timer);
+      return;
+    }
+    if (!playing) {
+      return;
+    }
+    elapsed += 1;
+    if (elapsed >= TRACKS[trackIndex].duration) {
+      selectTrack(trackIndex + 1);
+    } else {
+      render();
+    }
+  }, 1000);
+
+  render();
+}
+
+function mountPhotos(content) {
+  let selected = 0;
+
+  function render() {
+    content.innerHTML = `
+      <div class="photos-app">
+        <div class="photo-preview photo-${selected}"></div>
+        <div class="photo-grid">
+          ${Array.from({ length: 8 }, (_, index) => `<button class="photo-thumb photo-${index} ${index === selected ? 'active' : ''}" data-photo-index="${index}" aria-label="Открыть фото ${index + 1}" type="button"></button>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  content.addEventListener('click', event => {
+    const thumb = event.target.closest('[data-photo-index]');
+    if (thumb) {
+      selected = Number(thumb.dataset.photoIndex);
+      render();
+    }
+  });
+
+  render();
+}
+
+function mountSettings(content) {
+  function render() {
+    content.innerHTML = `
+      <div class="settings-app">
+        <section class="settings-group">
+          <h3>Оформление</h3>
+          <div class="setting-row">
+            <span>Тёмная тема</span>
+            <button class="switch ${settings.dark ? 'on' : ''}" data-setting="dark" role="switch" aria-checked="${settings.dark}" aria-label="Тёмная тема" type="button"></button>
+          </div>
+          <div class="setting-row">
+            <span>Уменьшить движение</span>
+            <button class="switch ${settings.reduceMotion ? 'on' : ''}" data-setting="reduceMotion" role="switch" aria-checked="${settings.reduceMotion}" aria-label="Уменьшить движение" type="button"></button>
+          </div>
+        </section>
+        <section class="settings-group">
+          <h3>Обои</h3>
+          <div class="wallpaper-options">
+            ${['aurora', 'sunset', 'mono'].map(wallpaper => `<button class="wallpaper-option wallpaper-${wallpaper} ${settings.wallpaper === wallpaper ? 'active' : ''}" data-wallpaper="${wallpaper}" aria-label="Обои ${wallpaper}" type="button"></button>`).join('')}
+          </div>
+        </section>
+        <section class="settings-group">
+          <h3>Об этом iPad</h3>
+          <div class="setting-row"><span>Модель</span><span class="setting-value">iPad Pro 11”</span></div>
+          <div class="setting-row"><span>Система</span><span class="setting-value">iPadOS 18 · симулятор</span></div>
+          <div class="setting-row"><span>Накопитель</span><span class="setting-value">256 ГБ</span></div>
+        </section>
+      </div>`;
+  }
+
+  content.addEventListener('click', event => {
+    const toggle = event.target.closest('[data-setting]');
+    if (toggle) {
+      const key = toggle.dataset.setting;
+      settings[key] = !settings[key];
+      applySettings();
+      render();
+      return;
+    }
+    const wallpaperOption = event.target.closest('[data-wallpaper]');
+    if (wallpaperOption) {
+      settings.wallpaper = wallpaperOption.dataset.wallpaper;
+      applySettings();
+      render();
+    }
+  });
+
+  render();
+}
+
+function mountClock(content) {
+  content.innerHTML = `
+    <div class="clock-app">
+      <div class="clock-digital" data-clock-time></div>
+      <div class="clock-date" data-clock-date></div>
+      <div class="world-clocks">
+        <div class="world-clock"><span>Лондон</span><strong data-world-time="Europe/London"></strong></div>
+        <div class="world-clock"><span>Нью-Йорк</span><strong data-world-time="America/New_York"></strong></div>
+        <div class="world-clock"><span>Токио</span><strong data-world-time="Asia/Tokyo"></strong></div>
+      </div>
+    </div>`;
+  updateClocks();
+}
+
+function getApp(id) {
+  return APPS.find(app => app.id === id);
+}
+
+function updateWindowState() {
+  const hasVisibleWindow = Array.from(openWindows.values()).some(win => !win.el.classList.contains('minimized'));
+  homeScreenEl.classList.toggle('dimmed', hasVisibleWindow);
+  dockEl.querySelectorAll('.app-launch').forEach(button => {
+    button.classList.toggle('running', openWindows.has(button.dataset.appId));
+  });
+}
+
+function focusWindow(id) {
+  const win = openWindows.get(id);
+  if (!win) {
+    return;
+  }
+  activeWindowId = id;
+  win.el.style.zIndex = String(++zCounter);
+}
+
+function closeApp(id) {
+  const win = openWindows.get(id);
+  if (!win) {
+    return;
+  }
+  win.el.remove();
+  openWindows.delete(id);
+  if (activeWindowId === id) {
+    activeWindowId = null;
+  }
+  updateWindowState();
+}
+
+function minimizeApp(id) {
+  const win = openWindows.get(id);
+  if (!win) {
+    return;
+  }
+  win.el.classList.add('minimized');
+  if (activeWindowId === id) {
+    activeWindowId = null;
+  }
+  updateWindowState();
+}
+
+function toggleMaximize(id) {
+  const win = openWindows.get(id);
+  if (!win) {
+    return;
+  }
+  win.maximized = !win.maximized;
+  win.el.classList.toggle('maximized', win.maximized);
+  focusWindow(id);
+}
+
+function startDrag(event, id) {
+  if (event.button !== 0 || event.target.closest('button')) {
+    return;
+  }
+  const win = openWindows.get(id);
+  if (!win || win.maximized || win.el.classList.contains('minimized')) {
+    return;
+  }
+  event.preventDefault();
+  focusWindow(id);
+  const layerRect = windowsLayerEl.getBoundingClientRect();
+  const startX = event.clientX;
+  const startY = event.clientY;
+  const startLeft = Number.parseFloat(win.el.style.left) || 0;
+  const startTop = Number.parseFloat(win.el.style.top) || 0;
+
+  function onMove(moveEvent) {
+    const maxLeft = Math.max(0, layerRect.width - win.el.offsetWidth);
+    const maxTop = Math.max(0, layerRect.height - 42);
+    const left = Math.max(-win.el.offsetWidth + 90, Math.min(maxLeft, startLeft + moveEvent.clientX - startX));
+    const top = Math.max(0, Math.min(maxTop, startTop + moveEvent.clientY - startY));
+    win.el.style.left = `${left}px`;
+    win.el.style.top = `${top}px`;
+  }
+
+  function onUp() {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+  }
+
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+}
+
+function openApp(id) {
+  const app = getApp(id);
+  if (!app) {
+    return;
+  }
+  if (openWindows.has(id)) {
+    const existing = openWindows.get(id);
+    existing.el.classList.remove('minimized');
+    focusWindow(id);
+    updateWindowState();
+    return;
+  }
+
+  const el = document.createElement('section');
+  el.className = 'app-window';
+  el.dataset.appId = id;
+  el.setAttribute('aria-label', app.name);
+  el.innerHTML = `
+    <header class="window-titlebar">
+      <div class="traffic-lights">
+        <button class="traffic-light close" data-window-action="close" aria-label="Закрыть" type="button"></button>
+        <button class="traffic-light minimize" data-window-action="minimize" aria-label="Свернуть" type="button"></button>
+        <button class="traffic-light maximize" data-window-action="maximize" aria-label="Развернуть" type="button"></button>
+      </div>
+      <span class="window-title">${app.name}</span>
+      <span></span>
+    </header>
+    <div class="window-content"></div>`;
+
+  const layerRect = windowsLayerEl.getBoundingClientRect();
+  const width = Math.min(app.width, layerRect.width * 0.84);
+  const height = Math.min(app.height, layerRect.height * 0.88);
+  const offset = (openWindows.size % 6) * 26;
+  const left = Math.max(12, Math.min(layerRect.width - width - 12, (layerRect.width - width) / 2 + offset - 40));
+  const top = Math.max(12, Math.min(layerRect.height - height - 12, (layerRect.height - height) / 2 + offset - 40));
+  el.style.width = `${width}px`;
+  el.style.height = `${height}px`;
+  el.style.left = `${left}px`;
+  el.style.top = `${top}px`;
+  windowsLayerEl.appendChild(el);
+
+  const win = { el, app, maximized: false };
+  openWindows.set(id, win);
+  app.mount(el.querySelector('.window-content'));
+
+  el.addEventListener('pointerdown', () => focusWindow(id));
+  const titlebar = el.querySelector('.window-titlebar');
+  titlebar.addEventListener('pointerdown', pointerEvent => startDrag(pointerEvent, id));
+  titlebar.addEventListener('dblclick', pointerEvent => {
+    if (!pointerEvent.target.closest('button')) {
+      toggleMaximize(id);
+    }
+  });
+  el.querySelectorAll('[data-window-action]').forEach(button => {
+    button.addEventListener('click', clickEvent => {
+      clickEvent.stopPropagation();
+      const action = button.dataset.windowAction;
+      if (action === 'close') {
+        closeApp(id);
+      } else if (action === 'minimize') {
+        minimizeApp(id);
+      } else if (action === 'maximize') {
+        toggleMaximize(id);
+      }
+    });
+  });
+
+  focusWindow(id);
+  updateWindowState();
+}
+
+document.addEventListener('click', event => {
+  const launcher = event.target.closest('.app-launch');
+  if (launcher) {
+    openApp(launcher.dataset.appId);
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && activeWindowId) {
+    minimizeApp(activeWindowId);
+  }
+});
+
+homeIndicatorEl.addEventListener('click', () => {
+  openWindows.forEach(win => win.el.classList.add('minimized'));
+  activeWindowId = null;
+  updateWindowState();
+});
+
+renderLaunchers();
+applySettings();
+updateClocks();
+setInterval(updateClocks, 1000);
