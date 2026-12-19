@@ -1,0 +1,1148 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  color: #fff;
+  background: #0c0c10;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(88, 86, 214, 0.25), transparent 38%),
+    radial-gradient(circle at 90% 100%, rgba(0, 122, 255, 0.16), transparent 42%),
+    #0c0c10;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #0a84ff;
+  outline-offset: 2px;
+}
+
+.stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 28px;
+}
+
+.ipad {
+  position: relative;
+  width: min(1180px, 96vw);
+  aspect-ratio: 4 / 3;
+  padding: 14px;
+  border-radius: 38px;
+  background: linear-gradient(145deg, #48484d, #101012 38%, #2c2c30);
+  box-shadow:
+    0 45px 100px rgba(0, 0, 0, 0.55),
+    0 10px 30px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.ipad::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #050507;
+  box-shadow: inset 0 0 0 1px #26262b;
+}
+
+.ipad-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 26px;
+  background: #7c9eb2;
+  color: #1c1c1e;
+}
+
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  transition: background 0.35s ease;
+}
+
+.wallpaper-aurora {
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(255, 255, 255, 0.75), transparent 32%),
+    radial-gradient(ellipse at 85% 15%, rgba(190, 222, 255, 0.8), transparent 38%),
+    radial-gradient(ellipse at 70% 90%, rgba(115, 85, 190, 0.65), transparent 45%),
+    linear-gradient(135deg, #8fc8e8 0%, #c5b8e8 45%, #f2b8c6 100%);
+}
+
+.wallpaper-sunset {
+  background:
+    radial-gradient(ellipse at 20% 80%, rgba(255, 214, 165, 0.9), transparent 42%),
+    radial-gradient(ellipse at 85% 20%, rgba(255, 145, 145, 0.75), transparent 40%),
+    linear-gradient(145deg, #5b5ea6 0%, #d77ca1 48%, #ffb26b 100%);
+}
+
+.wallpaper-mono {
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(255, 255, 255, 0.35), transparent 35%),
+    linear-gradient(145deg, #303038 0%, #62626e 50%, #a6a6b0 100%);
+}
+
+.status-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: 34px;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-icons svg {
+  width: 18px;
+  height: 14px;
+}
+
+.home-screen {
+  position: absolute;
+  inset: 34px 0 96px;
+  padding: 18px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.home-screen.dimmed {
+  opacity: 0.45;
+  transform: scale(0.99);
+  pointer-events: none;
+}
+
+.home-widget {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(22px);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.widget-label,
+.widget-date,
+.widget-weather span {
+  margin: 0;
+}
+
+.widget-label {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.widget-date {
+  margin-top: 3px;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.widget-weather {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.widget-weather-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.widget-weather-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.widget-weather strong,
+.widget-weather span {
+  display: block;
+}
+
+.widget-weather strong {
+  font-size: 25px;
+  line-height: 1;
+}
+
+.widget-weather span {
+  margin-top: 5px;
+  font-size: 12px;
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 22px 18px;
+  align-content: start;
+}
+
+.app-launch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.app-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 15px;
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.app-icon svg {
+  width: 56%;
+  height: 56%;
+}
+
+.app-launch:hover .app-icon {
+  transform: translateY(-3px) scale(1.04);
+  filter: brightness(1.06);
+}
+
+.app-launch:active .app-icon {
+  transform: scale(0.94);
+}
+
+.app-name {
+  max-width: 90px;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-notes {
+  background: linear-gradient(160deg, #ffe68a, #f7b731);
+  color: #805500;
+}
+
+.icon-calculator {
+  background: linear-gradient(160deg, #48484a, #1c1c1e);
+  color: #ff9f0a;
+}
+
+.icon-weather {
+  background: linear-gradient(160deg, #64c7ff, #0a84ff);
+  color: #fff;
+}
+
+.icon-music {
+  background: linear-gradient(160deg, #ff5f8f, #fa2d55);
+  color: #fff;
+}
+
+.icon-photos {
+  background: conic-gradient(from 45deg, #ffcc00, #ff9500, #ff3b30, #af52de, #007aff, #34c759, #ffcc00);
+  color: #fff;
+}
+
+.icon-settings {
+  background: linear-gradient(160deg, #b8b8c0, #6e6e78);
+  color: #fff;
+}
+
+.icon-clock {
+  background: linear-gradient(160deg, #34383e, #050507);
+  color: #fff;
+}
+
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 40;
+  display: flex;
+  gap: 14px;
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(24px);
+}
+
+.dock .app-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 13px;
+}
+
+.dock .app-name {
+  display: none;
+}
+
+.dock-indicator {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.dock .app-launch.running .dock-indicator {
+  opacity: 1;
+}
+
+.home-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 60;
+  width: 150px;
+  height: 14px;
+  padding: 0;
+  transform: translateX(-50%);
+  background: transparent;
+}
+
+.home-indicator::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.windows-layer {
+  position: absolute;
+  inset: 34px 0 86px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.app-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 280px;
+  min-height: 180px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(248, 248, 250, 0.97);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(30px);
+  pointer-events: auto;
+  animation: window-in 0.22s ease;
+}
+
+.app-window.minimized {
+  display: none;
+}
+
+.app-window.maximized {
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0;
+}
+
+@keyframes window-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.window-titlebar {
+  flex: 0 0 42px;
+  height: 42px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(238, 238, 242, 0.94);
+  user-select: none;
+  touch-action: none;
+}
+
+.traffic-lights {
+  display: flex;
+  gap: 8px;
+}
+
+.traffic-light {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.traffic-light.close {
+  background: #ff5f57;
+}
+
+.traffic-light.minimize {
+  background: #febc2e;
+}
+
+.traffic-light.maximize {
+  background: #28c840;
+}
+
+.window-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.window-content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.ipad-screen.dark .app-window {
+  background: rgba(28, 28, 30, 0.97);
+  color: #f5f5f7;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.ipad-screen.dark .window-titlebar {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(44, 44, 46, 0.96);
+}
+
+.ipad-screen.dark .home-widget,
+.ipad-screen.dark .dock {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(30, 30, 35, 0.35);
+}
+
+.ipad-screen.reduce-motion *,
+.ipad-screen.reduce-motion *::before,
+.ipad-screen.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.stage-hint {
+  margin: 0;
+  color: #a1a1aa;
+  font-size: 13px;
+  text-align: center;
+}
+
+.notes-app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+}
+
+.notes-sidebar {
+  min-height: 0;
+  padding: 12px;
+  overflow: auto;
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(0, 0, 0, 0.035);
+}
+
+.ipad-screen.dark .notes-sidebar {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.new-note {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 9px;
+  border-radius: 8px;
+  background: #0a84ff;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.note-list-item {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.note-list-item.active {
+  background: rgba(10, 132, 255, 0.16);
+}
+
+.note-list-title,
+.note-list-preview {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note-list-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.note-list-preview {
+  margin-top: 3px;
+  font-size: 11px;
+  opacity: 0.58;
+}
+
+.note-editor {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.note-title-input,
+.note-text-input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.note-title-input {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.note-text-input {
+  flex: 1;
+  min-height: 120px;
+  resize: none;
+  line-height: 1.5;
+}
+
+.note-status {
+  font-size: 11px;
+  opacity: 0.5;
+}
+
+.calculator-app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: #1c1c1e;
+  color: #fff;
+}
+
+.calc-display {
+  min-height: 70px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  overflow: hidden;
+  font-size: 42px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-keys {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.calc-key {
+  min-height: 44px;
+  border-radius: 12px;
+  background: #3a3a3c;
+  color: #fff;
+  font-size: 20px;
+}
+
+.calc-key:active {
+  filter: brightness(1.25);
+}
+
+.calc-key.function {
+  background: #a5a5a5;
+  color: #000;
+}
+
+.calc-key.operator {
+  background: #ff9f0a;
+}
+
+.calc-key.wide {
+  grid-column: span 2;
+}
+
+.weather-app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  background: linear-gradient(160deg, #3a8dde, #65c7f7);
+  color: #fff;
+}
+
+.weather-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.weather-city-button {
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.weather-city-button span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.weather-main-icon {
+  width: 54px;
+  height: 54px;
+}
+
+.weather-temp {
+  margin: 20px 0 0;
+  font-size: 72px;
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -4px;
+}
+
+.weather-condition {
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+
+.weather-forecast {
+  margin-top: auto;
+  padding-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.forecast-day {
+  padding: 10px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.18);
+  text-align: center;
+}
+
+.forecast-day span,
+.forecast-day strong {
+  display: block;
+}
+
+.forecast-day span {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.forecast-day strong {
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.music-app {
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  background: linear-gradient(145deg, #2b1055, #7597de);
+  color: #fff;
+}
+
+.track-list {
+  padding: 14px 10px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.track-list h3 {
+  margin: 4px 8px 12px;
+  font-size: 13px;
+}
+
+.track-item {
+  display: block;
+  width: 100%;
+  margin-bottom: 5px;
+  padding: 10px;
+  border-radius: 9px;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+}
+
+.track-item.active {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.track-item strong,
+.track-item span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-item strong {
+  font-size: 12px;
+}
+
+.track-item span {
+  margin-top: 3px;
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.player {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+}
+
+.album-art {
+  width: 124px;
+  height: 124px;
+  flex: 0 0 auto;
+  border-radius: 20px;
+  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.35);
+}
+
+.music-art-0 {
+  background: conic-gradient(from 30deg, #ff5f8f, #7928ca, #00c2ff, #ff5f8f);
+}
+
+.music-art-1 {
+  background: linear-gradient(145deg, #ffb26b, #d53f8c 55%, #5b5ea6);
+}
+
+.music-art-2 {
+  background: repeating-linear-gradient(45deg, #111, #111 8px, #ff9f0a 8px, #ff9f0a 16px);
+}
+
+.player-title {
+  margin: 0;
+  font-size: 19px;
+}
+
+.player-artist {
+  margin: -8px 0 0;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.player-progress {
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+}
+
+.player-progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+}
+
+.player-time {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  margin-top: -8px;
+  font-size: 10px;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-controls {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.player-controls button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 18px;
+}
+
+.player-controls .play-toggle {
+  width: 48px;
+  height: 48px;
+  background: #fff;
+  color: #222;
+  font-size: 16px;
+}
+
+.photos-app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #111114;
+  color: #fff;
+}
+
+.photo-preview {
+  flex: 1;
+  min-height: 140px;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px;
+}
+
+.photo-thumb {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+
+.photo-thumb.active {
+  border-color: #0a84ff;
+}
+
+.photo-0 {
+  background: linear-gradient(145deg, #ff9a9e, #fad0c4 55%, #fbc2eb);
+}
+
+.photo-1 {
+  background: linear-gradient(145deg, #0ba360, #3cba92 55%, #d4fc79);
+}
+
+.photo-2 {
+  background: linear-gradient(145deg, #2193b0, #6dd5ed);
+}
+
+.photo-3 {
+  background: linear-gradient(145deg, #ee9ca7, #ffdde1);
+}
+
+.photo-4 {
+  background: radial-gradient(circle at 30% 30%, #fff7ae, #ff9a44 45%, #fc6076);
+}
+
+.photo-5 {
+  background: linear-gradient(145deg, #141e30, #243b55 55%, #5b7fa6);
+}
+
+.photo-6 {
+  background: conic-gradient(from 90deg, #f6d365, #fda085, #f6d365);
+}
+
+.photo-7 {
+  background: linear-gradient(145deg, #834d9b, #d04ed6);
+}
+
+.settings-app {
+  min-height: 100%;
+  padding: 18px;
+}
+
+.settings-group {
+  margin-bottom: 20px;
+}
+
+.settings-group h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.setting-row {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 14px;
+}
+
+.ipad-screen.dark .setting-row {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.setting-row:last-child {
+  border-bottom: 0;
+}
+
+.setting-value {
+  opacity: 0.55;
+}
+
+.switch {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 99px;
+  background: #a5a5a5;
+  transition: background 0.2s ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.switch.on {
+  background: #34c759;
+}
+
+.switch.on::after {
+  transform: translateX(18px);
+}
+
+.wallpaper-options {
+  display: flex;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.wallpaper-option {
+  width: 72px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+}
+
+.wallpaper-option.active {
+  border-color: #0a84ff;
+}
+
+.clock-app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background: linear-gradient(145deg, #111114, #303038);
+  color: #fff;
+  text-align: center;
+}
+
+.clock-digital {
+  font-size: 64px;
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-date {
+  margin-top: -8px;
+  font-size: 15px;
+  opacity: 0.65;
+  text-transform: capitalize;
+}
+
+.world-clocks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.world-clock {
+  min-width: 92px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.world-clock span,
+.world-clock strong {
+  display: block;
+}
+
+.world-clock span {
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.world-clock strong {
+  margin-top: 5px;
+  font-size: 20px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 800px) {
+  .stage {
+    padding: 12px;
+  }
+
+  .ipad {
+    width: 100%;
+    padding: 8px;
+    border-radius: 24px;
+  }
+
+  .ipad-screen {
+    border-radius: 18px;
+  }
+
+  .home-screen {
+    padding: 12px 18px;
+  }
+
+  .home-widget {
+    padding: 12px 16px;
+  }
+
+  .widget-date {
+    font-size: 20px;
+  }
+
+  .app-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .app-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+  }
+
+  .dock {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .dock .app-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .notes-app,
+  .music-app {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+}
