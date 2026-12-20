@@ -7,6 +7,7 @@ const widgetWeekdayEl = document.getElementById('widgetWeekday');
 const widgetDateEl = document.getElementById('widgetDate');
 const homeScreenEl = document.getElementById('homeScreen');
 const appGridEl = document.getElementById('appGrid');
+const customWidgetsEl = document.getElementById('customWidgets');
 const windowsLayerEl = document.getElementById('windowsLayer');
 const dockEl = document.getElementById('dock');
 const homeIndicatorEl = document.getElementById('homeIndicator');
@@ -21,7 +22,13 @@ const ICONS = {
   photos: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a5 5 0 0 1 5 5c0 2.8-2.2 5-5 5S7 9.8 7 7a5 5 0 0 1 5-5zM22 12a5 5 0 0 1-5 5c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5zM12 22a5 5 0 0 1-5-5c0-2.8 2.2-5 5-5s5 2.2 5 5a5 5 0 0 1-5 5zM2 12a5 5 0 0 1 5-5c2.8 0 5 2.2 5 5s-2.2 5-5 5a5 5 0 0 1-5-5z" opacity=".92"/></svg>`,
   settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z"/></svg>`,
   clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
-  stopwatch: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3M18 5l2-2"/></svg>`
+  stopwatch: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3M18 5l2-2"/></svg>`,
+  store: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 13H5L6 8zM9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
+  browser: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>`,
+  builder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14v7M14 17.5h7"/></svg>`,
+  calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M7 14h.01M12 14h.01M17 14h.01M7 17h.01M12 17h.01"/></svg>`,
+  contacts: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`,
+  books: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H4V4zM20 4h-4a3 3 0 0 0-3 3v13a3 3 0 0 1 3-3h4V4z"/></svg>`
 };
 
 const APPS = [
@@ -32,7 +39,10 @@ const APPS = [
   { id: 'photos', name: 'Фото', icon: 'photos', iconClass: 'icon-photos', width: 560, height: 460, mount: mountPhotos },
   { id: 'settings', name: 'Настройки', icon: 'settings', iconClass: 'icon-settings', width: 520, height: 480, mount: mountSettings },
   { id: 'clock', name: 'Часы', icon: 'clock', iconClass: 'icon-clock', width: 520, height: 420, mount: mountClock },
-  { id: 'stopwatch', name: 'Секундомер', icon: 'stopwatch', iconClass: 'icon-stopwatch', width: 520, height: 460, mount: mountStopwatch }
+  { id: 'stopwatch', name: 'Секундомер', icon: 'stopwatch', iconClass: 'icon-stopwatch', width: 520, height: 460, mount: mountStopwatch },
+  { id: 'browser', name: 'Браузер', icon: 'browser', iconClass: 'icon-browser', mount: mountBrowser },
+  { id: 'store', name: 'Магазин', icon: 'store', iconClass: 'icon-store', mount: mountStore },
+  { id: 'builder', name: 'Конструктор', icon: 'builder', iconClass: 'icon-builder', mount: mountBuilder }
 ];
 
 const DOCK_IDS = ['notes', 'calculator', 'music', 'photos', 'settings'];
@@ -50,6 +60,7 @@ const DEFAULT_SETTINGS = {
   volume: 70
 };
 let activeAppId = null;
+let clockHour12 = false;
 let settings = loadSettings();
 
 const HTML_ESCAPES = {
@@ -65,13 +76,15 @@ function escapeHtml(value) {
 }
 
 function appIconMarkup(app) {
-  return `<span class="app-icon ${app.iconClass}">${ICONS[app.icon]}</span>`;
+  return `<span class="app-icon ${app.iconClass}">${ICONS[app.icon] || ICONS.builder}</span>`;
 }
 
 function launchButton(app, inDock = false) {
-  return `<button class="app-launch" data-app-id="${app.id}" aria-label="Открыть ${app.name}">
+  const id = escapeHtml(app.id);
+  const name = escapeHtml(app.name);
+  return `<button class="app-launch" data-app-id="${id}" aria-label="Открыть ${name}">
     ${appIconMarkup(app)}
-    <span class="app-name">${app.name}</span>
+    <span class="app-name">${name}</span>
     ${inDock ? '<span class="dock-indicator"></span>' : ''}
   </button>`;
 }
@@ -83,11 +96,12 @@ function renderLaunchers() {
     .filter(Boolean)
     .map(app => launchButton(app, true))
     .join('');
+  renderCustomWidgets();
 }
 
 function updateClocks() {
   const now = new Date();
-  const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', hour12: clockHour12 });
   statusTimeEl.textContent = time;
   widgetWeekdayEl.textContent = now.toLocaleDateString('ru-RU', { weekday: 'long' });
   widgetDateEl.textContent = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
@@ -175,21 +189,28 @@ function loadNotes() {
 function mountNotes(content) {
   let notes = loadNotes();
   let selectedId = notes[0].id;
+  let searchQuery = '';
   content.innerHTML = `
     <div class="notes-app">
       <aside class="notes-sidebar">
+        <input class="notes-search" aria-label="Поиск заметок" placeholder="Поиск...">
         <button class="new-note" type="button">+ Новая заметка</button>
         <div class="note-list"></div>
       </aside>
       <section class="note-editor">
         <input class="note-title-input" aria-label="Заголовок заметки" placeholder="Заголовок">
         <textarea class="note-text-input" aria-label="Текст заметки" placeholder="Начните писать..."></textarea>
-        <span class="note-status">Сохранено локально</span>
+        <div class="note-editor-footer"><span class="note-status">Сохранено локально</span><button class="delete-note" type="button">Удалить</button></div>
       </section>
     </div>`;
   const listEl = content.querySelector('.note-list');
   const titleInput = content.querySelector('.note-title-input');
   const textInput = content.querySelector('.note-text-input');
+  const searchInput = content.querySelector('.notes-search');
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    renderList();
+  });
 
   function selectedNote() {
     return notes.find(note => note.id === selectedId) || notes[0];
@@ -203,11 +224,12 @@ function mountNotes(content) {
   }
 
   function renderList() {
-    listEl.innerHTML = notes.map(note => `
+    const filtered = notes.filter(note => `${note.title} ${note.text}`.toLowerCase().includes(searchQuery.toLowerCase()));
+    listEl.innerHTML = filtered.length > 0 ? filtered.map(note => `
       <button class="note-list-item ${note.id === selectedId ? 'active' : ''}" data-note-id="${note.id}" type="button">
         <span class="note-list-title">${escapeHtml(note.title || 'Без названия')}</span>
         <span class="note-list-preview">${escapeHtml(note.text.slice(0, 60) || 'Нет текста')}</span>
-      </button>`).join('');
+      </button>`).join('') : '<p class="notes-empty">Ничего не найдено</p>';
   }
 
   function renderEditor() {
@@ -221,10 +243,25 @@ function mountNotes(content) {
     const note = { id: Date.now(), title: 'Новая заметка', text: '' };
     notes.unshift(note);
     selectedId = note.id;
+    searchQuery = '';
+    searchInput.value = '';
     saveNotes();
     renderList();
     renderEditor();
     titleInput.focus();
+  });
+
+  content.querySelector('.delete-note').addEventListener('click', () => {
+    if (notes.length === 1) {
+      notes = [{ id: Date.now(), title: 'Новая заметка', text: '' }];
+    } else {
+      notes = notes.filter(note => note.id !== selectedId);
+    }
+    selectedId = notes[0].id;
+    saveNotes();
+    renderList();
+    renderEditor();
+    showToast('Заметка удалена');
   });
 
   listEl.addEventListener('click', event => {
@@ -260,9 +297,12 @@ function mountCalculator(content) {
   let previous = null;
   let operator = null;
   let waitingForOperand = false;
+  let history = [];
   content.innerHTML = `
     <div class="calculator-app">
       <output class="calc-display" aria-live="polite">0</output>
+      <div class="calc-history-header"><span>История</span><button class="calc-history-clear" type="button">Очистить</button></div>
+      <div class="calc-history" data-calc-history></div>
       <div class="calc-keys">
         <button class="calc-key function" data-action="clear" type="button">C</button>
         <button class="calc-key function" data-action="sign" type="button">±</button>
@@ -286,6 +326,16 @@ function mountCalculator(content) {
       </div>
     </div>`;
   const displayEl = content.querySelector('.calc-display');
+  const historyEl = content.querySelector('[data-calc-history]');
+
+  function renderHistory() {
+    historyEl.innerHTML = history.length > 0 ? history.map(item => `<div>${escapeHtml(item)}</div>`).join('') : '<span class="calc-history-empty">Пока пусто</span>';
+  }
+
+  content.querySelector('.calc-history-clear').addEventListener('click', () => {
+    history = [];
+    renderHistory();
+  });
 
   function updateDisplay() {
     displayEl.textContent = current;
@@ -371,7 +421,11 @@ function mountCalculator(content) {
     if (operator === null || previous === null || waitingForOperand) {
       return;
     }
+    const expression = `${previous} ${operator} ${current}`;
     const result = calculate(previous, Number(current), operator);
+    history.unshift(`${expression} = ${result}`);
+    history = history.slice(0, 20);
+    renderHistory();
     current = result;
     previous = null;
     operator = null;
@@ -408,6 +462,29 @@ function mountCalculator(content) {
       updateDisplay();
     }
   });
+
+  function onKeyDown(event) {
+    if (!content.isConnected) {
+      document.removeEventListener('keydown', onKeyDown);
+      return;
+    }
+    if (activeAppId !== 'calculator') {
+      return;
+    }
+    if (/^\d$/.test(event.key)) {
+      inputDigit(event.key);
+    } else if (event.key === '.') {
+      inputDecimal();
+    } else if (['+', '-', '*', '/'].includes(event.key)) {
+      chooseOperator({ '+': 'add', '-': 'subtract', '*': 'multiply', '/': 'divide' }[event.key]);
+    } else if (event.key === 'Enter' || event.key === '=') {
+      event.preventDefault();
+      equals();
+    }
+  }
+
+  document.addEventListener('keydown', onKeyDown);
+  renderHistory();
 }
 
 const WEATHER_DATA = [
@@ -418,9 +495,11 @@ const WEATHER_DATA = [
 
 function mountWeather(content) {
   let weatherIndex = 0;
+  let fahrenheit = false;
 
   function render() {
     const weather = WEATHER_DATA[weatherIndex];
+    const currentTemp = fahrenheit ? Math.round(weather.temp * 9 / 5 + 32) : weather.temp;
     content.innerHTML = `
       <div class="weather-app">
         <div class="weather-top">
@@ -428,18 +507,25 @@ function mountWeather(content) {
             ${weather.city}
             <span>${weather.country} · нажмите, чтобы сменить</span>
           </button>
-          <span class="weather-main-icon">${ICONS.weather}</span>
+          <div class="weather-top-actions"><button class="weather-unit" data-weather-unit type="button">${fahrenheit ? '°F' : '°C'}</button><span class="weather-main-icon">${ICONS.weather}</span></div>
         </div>
-        <p class="weather-temp">${weather.temp}°</p>
+        <p class="weather-temp">${currentTemp}°${fahrenheit ? 'F' : 'C'}</p>
         <p class="weather-condition">${weather.condition}</p>
         <div class="weather-forecast">
-          ${weather.forecast.map(([day, temp]) => `<div class="forecast-day"><span>${day}</span><strong>${temp}</strong></div>`).join('')}
+          ${weather.forecast.map(([day, temp]) => {
+            const value = Number.parseInt(temp, 10);
+            const converted = fahrenheit ? Math.round(value * 9 / 5 + 32) : value;
+            return `<div class="forecast-day"><span>${day}</span><strong>${converted}°</strong></div>`;
+          }).join('')}
         </div>
       </div>`;
   }
 
   content.addEventListener('click', event => {
-    if (event.target.closest('.weather-city-button')) {
+    if (event.target.closest('.weather-unit')) {
+      fahrenheit = !fahrenheit;
+      render();
+    } else if (event.target.closest('.weather-city-button')) {
       weatherIndex = (weatherIndex + 1) % WEATHER_DATA.length;
       render();
     }
@@ -462,6 +548,8 @@ function mountMusic(content) {
   let trackIndex = 0;
   let playing = false;
   let elapsed = 0;
+  let shuffled = false;
+  let repeat = false;
   content.innerHTML = `
     <div class="music-app">
       <aside class="track-list">
@@ -481,10 +569,13 @@ function mountMusic(content) {
         </div>
         <div class="player-time"><span data-elapsed>0:00</span><span data-duration></span></div>
         <div class="player-controls">
+          <button data-music-action="shuffle" aria-label="Шафл" aria-pressed="${shuffled}" type="button">⤨</button>
           <button data-music-action="prev" aria-label="Предыдущий трек" type="button">⏮</button>
           <button class="play-toggle" data-music-action="toggle" aria-label="Воспроизвести" type="button">▶</button>
           <button data-music-action="next" aria-label="Следующий трек" type="button">⏭</button>
+          <button data-music-action="repeat" aria-label="Повтор" aria-pressed="${repeat}" type="button">↻</button>
         </div>
+        <label class="music-volume">Громкость <input type="range" min="0" max="100" value="${settings.volume}" data-music-volume ${settings.sound ? '' : 'disabled'}></label>
       </section>
     </div>`;
 
@@ -505,6 +596,15 @@ function mountMusic(content) {
     const toggle = content.querySelector('[data-music-action="toggle"]');
     toggle.textContent = playing ? '❚❚' : '▶';
     toggle.setAttribute('aria-label', playing ? 'Пауза' : 'Воспроизвести');
+    const shuffleButton = content.querySelector('[data-music-action="shuffle"]');
+    const repeatButton = content.querySelector('[data-music-action="repeat"]');
+    shuffleButton.classList.toggle('active', shuffled);
+    repeatButton.classList.toggle('active', repeat);
+    shuffleButton.setAttribute('aria-pressed', String(shuffled));
+    repeatButton.setAttribute('aria-pressed', String(repeat));
+    const volume = content.querySelector('[data-music-volume]');
+    volume.value = settings.volume;
+    volume.disabled = !settings.sound;
   }
 
   function selectTrack(index) {
@@ -512,6 +612,18 @@ function mountMusic(content) {
     elapsed = 0;
     playing = true;
     render();
+  }
+
+  function nextTrack() {
+    if (shuffled && TRACKS.length > 1) {
+      let next = trackIndex;
+      while (next === trackIndex) {
+        next = Math.floor(Math.random() * TRACKS.length);
+      }
+      selectTrack(next);
+    } else {
+      selectTrack(trackIndex + 1);
+    }
   }
 
   content.addEventListener('click', event => {
@@ -528,11 +640,15 @@ function mountMusic(content) {
     if (action === 'toggle') {
       playing = !playing;
     } else if (action === 'next') {
-      selectTrack(trackIndex + 1);
+      nextTrack();
       return;
     } else if (action === 'prev') {
       selectTrack(trackIndex - 1);
       return;
+    } else if (action === 'shuffle') {
+      shuffled = !shuffled;
+    } else if (action === 'repeat') {
+      repeat = !repeat;
     }
     render();
   });
@@ -545,6 +661,14 @@ function mountMusic(content) {
     render();
   });
 
+  content.querySelector('[data-music-volume]').addEventListener('input', event => {
+    settings.volume = Number(event.target.value);
+    if (settings.volume > 0) {
+      settings.sound = true;
+    }
+    applySettings();
+  });
+
   const timer = setInterval(() => {
     if (!content.isConnected) {
       clearInterval(timer);
@@ -555,7 +679,12 @@ function mountMusic(content) {
     }
     elapsed += 1;
     if (elapsed >= TRACKS[trackIndex].duration) {
-      selectTrack(trackIndex + 1);
+      if (repeat) {
+        elapsed = 0;
+        render();
+      } else {
+        nextTrack();
+      }
     } else {
       render();
     }
@@ -566,11 +695,19 @@ function mountMusic(content) {
 
 function mountPhotos(content) {
   let selected = 0;
+  let favorites = new Set();
+  try {
+    favorites = new Set(JSON.parse(localStorage.getItem('ipados-photo-favorites') || '[]'));
+  } catch {
+  }
 
   function render() {
+    const favorite = favorites.has(selected);
     content.innerHTML = `
       <div class="photos-app">
-        <div class="photo-preview photo-${selected}"></div>
+        <div class="photo-preview photo-${selected}">
+          <div class="photo-preview-bar"><button data-photo-action="prev" aria-label="Предыдущее фото" type="button">←</button><button class="photo-favorite ${favorite ? 'active' : ''}" data-photo-action="favorite" aria-label="В избранное" type="button">${favorite ? '★' : '☆'}</button><button data-photo-action="next" aria-label="Следующее фото" type="button">→</button></div>
+        </div>
         <div class="photo-grid">
           ${Array.from({ length: 8 }, (_, index) => `<button class="photo-thumb photo-${index} ${index === selected ? 'active' : ''}" data-photo-index="${index}" aria-label="Открыть фото ${index + 1}" type="button"></button>`).join('')}
         </div>
@@ -582,7 +719,28 @@ function mountPhotos(content) {
     if (thumb) {
       selected = Number(thumb.dataset.photoIndex);
       render();
+      return;
     }
+    const action = event.target.closest('[data-photo-action]');
+    if (!action) {
+      return;
+    }
+    if (action.dataset.photoAction === 'prev') {
+      selected = (selected - 1 + 8) % 8;
+    } else if (action.dataset.photoAction === 'next') {
+      selected = (selected + 1) % 8;
+    } else if (action.dataset.photoAction === 'favorite') {
+      if (favorites.has(selected)) {
+        favorites.delete(selected);
+      } else {
+        favorites.add(selected);
+      }
+      try {
+        localStorage.setItem('ipados-photo-favorites', JSON.stringify(Array.from(favorites)));
+      } catch {
+      }
+    }
+    render();
   });
 
   render();
@@ -700,6 +858,7 @@ function mountStopwatch(content) {
         <button class="stopwatch-secondary" data-stopwatch-action="reset" type="button">Сброс</button>
         <button class="stopwatch-primary" data-stopwatch-action="toggle" type="button">Старт</button>
         <button class="stopwatch-secondary" data-stopwatch-action="lap" type="button">Круг</button>
+        <button class="stopwatch-secondary" data-stopwatch-action="clear-laps" type="button">Очистить круги</button>
       </div>
       <div class="stopwatch-laps" data-stopwatch-laps></div>
     </div>`;
@@ -747,6 +906,9 @@ function mountStopwatch(content) {
     } else if (action === 'lap' && running) {
       laps.unshift(currentElapsed());
       render();
+    } else if (action === 'clear-laps') {
+      laps = [];
+      render();
     } else if (action === 'reset') {
       running = false;
       startedAt = 0;
@@ -772,6 +934,7 @@ function mountStopwatch(content) {
 function mountClock(content) {
   content.innerHTML = `
     <div class="clock-app">
+      <button class="clock-format" data-clock-format type="button">Формат: ${clockHour12 ? '12ч' : '24ч'}</button>
       <div class="clock-digital" data-clock-time></div>
       <div class="clock-date" data-clock-date></div>
       <div class="world-clocks">
@@ -780,6 +943,11 @@ function mountClock(content) {
         <div class="world-clock"><span>Токио</span><strong data-world-time="Asia/Tokyo"></strong></div>
       </div>
     </div>`;
+  content.querySelector('[data-clock-format]').addEventListener('click', event => {
+    clockHour12 = !clockHour12;
+    event.currentTarget.textContent = `Формат: ${clockHour12 ? '12ч' : '24ч'}`;
+    updateClocks();
+  });
   updateClocks();
 }
 
@@ -866,13 +1034,13 @@ function openApp(id) {
   el.innerHTML = `
     <header class="app-header">
       <button class="mobile-back" data-app-action="home" aria-label="Назад на домашний экран" type="button">‹</button>
-      <span class="app-title">${app.name}</span>
+      <span class="app-title">${escapeHtml(app.name)}</span>
       <span class="app-header-spacer"></span>
     </header>
     <div class="app-content"></div>`;
   windowsLayerEl.appendChild(el);
   openApps.set(id, { el, app });
-  app.mount(el.querySelector('.app-content'));
+  app.mount(el.querySelector('.app-content'), app);
   el.querySelector('[data-app-action="home"]').addEventListener('click', goHome);
   activeAppId = id;
   updateAppState();
@@ -942,6 +1110,501 @@ document.addEventListener('click', event => {
     hideControlCenter();
   }
 });
+
+const STORE_CATALOG = [
+  { id: 'calendar', name: 'Календарь', description: 'Месячный календарь с выбором дат.', icon: 'calendar', iconClass: 'icon-calendar', mount: mountCalendar },
+  { id: 'contacts', name: 'Контакты', description: 'Поиск контактов и быстрые действия.', icon: 'contacts', iconClass: 'icon-contacts', mount: mountContacts },
+  { id: 'books', name: 'Книги', description: 'Читалка с списком книг и страницами.', icon: 'books', iconClass: 'icon-books', mount: mountBooks }
+];
+
+function normalizeUrl(value) {
+  let input = String(value || '').trim();
+  if (!input) {
+    return 'https://example.com';
+  }
+  if (!/^https?:\/\//i.test(input)) {
+    input = `https://${input}`;
+  }
+  try {
+    const url = new URL(input);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : 'https://example.com';
+  } catch {
+    return 'https://example.com';
+  }
+}
+
+function loadInstalledApps() {
+  let ids = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem('ipados-installed-apps') || '[]');
+    ids = Array.isArray(saved) ? saved : [];
+  } catch {
+  }
+  ids.forEach(id => {
+    const app = STORE_CATALOG.find(item => item.id === id);
+    if (app && !getApp(id)) {
+      APPS.push(app);
+    }
+  });
+}
+
+function saveInstalledApps() {
+  const ids = APPS.filter(app => STORE_CATALOG.some(item => item.id === app.id)).map(app => app.id);
+  try {
+    localStorage.setItem('ipados-installed-apps', JSON.stringify(ids));
+  } catch {
+  }
+}
+
+function makeCustomApp(item) {
+  const colors = ['violet', 'blue', 'green', 'orange', 'pink'];
+  const color = colors.includes(item.color) ? item.color : 'violet';
+  return {
+    id: String(item.id),
+    name: String(item.name),
+    icon: 'builder',
+    iconClass: `icon-custom icon-custom-${color}`,
+    custom: true,
+    widgetType: item.widgetType,
+    initialContent: String(item.initialContent || ''),
+    showWidget: Boolean(item.showWidget),
+    color,
+    mount: mountCustomApp
+  };
+}
+
+function loadCustomApps() {
+  let items = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem('ipados-custom-apps') || '[]');
+    items = Array.isArray(saved) ? saved : [];
+  } catch {
+  }
+  items.forEach(item => {
+    if (item && item.id && item.name && !getApp(item.id)) {
+      APPS.push(makeCustomApp(item));
+    }
+  });
+}
+
+function saveCustomApps() {
+  const items = APPS.filter(app => app.custom).map(app => ({
+    id: app.id,
+    name: app.name,
+    widgetType: app.widgetType,
+    initialContent: app.initialContent,
+    showWidget: app.showWidget,
+    color: app.color
+  }));
+  try {
+    localStorage.setItem('ipados-custom-apps', JSON.stringify(items));
+  } catch {
+  }
+}
+
+function widgetLabel(type) {
+  return { note: 'Заметка', counter: 'Счётчик', clock: 'Часы', link: 'Ссылка' }[type] || 'Виджет';
+}
+
+function renderCustomWidgets() {
+  if (!customWidgetsEl) {
+    return;
+  }
+  const widgets = APPS.filter(app => app.custom && app.showWidget);
+  customWidgetsEl.innerHTML = widgets.length > 0 ? `
+    <div class="custom-widgets-heading">Мои виджеты</div>
+    <div class="custom-widget-grid">
+      ${widgets.map(app => `<button class="app-launch custom-widget" data-app-id="${escapeHtml(app.id)}" type="button">${appIconMarkup(app)}<span class="custom-widget-info"><strong>${escapeHtml(app.name)}</strong><small>${widgetLabel(app.widgetType)}</small></span></button>`).join('')}
+    </div>` : '';
+}
+
+function mountBrowser(content) {
+  let pages = ['https://example.com'];
+  let pageIndex = 0;
+  content.innerHTML = `
+    <div class="browser-app">
+      <div class="browser-toolbar">
+        <button data-browser-action="back" aria-label="Назад" type="button">←</button>
+        <button data-browser-action="forward" aria-label="Вперёд" type="button">→</button>
+        <button data-browser-action="reload" aria-label="Обновить" type="button">↻</button>
+        <button data-browser-action="home" aria-label="Домашняя страница" type="button">⌂</button>
+        <input class="browser-address" aria-label="Адрес страницы" value="${escapeHtml(pages[pageIndex])}">
+        <button class="browser-go" data-browser-action="go" type="button">Открыть</button>
+      </div>
+      <div class="browser-bookmarks">
+        <button data-browser-url="https://example.com" type="button">Example</button>
+        <button data-browser-url="https://en.wikipedia.org" type="button">Wikipedia</button>
+        <button data-browser-url="https://www.openstreetmap.org/export/embed.html?bbox=-0.1276,51.5033,-0.0996,51.5176&layer=mapnik" type="button">Карта</button>
+      </div>
+      <iframe class="browser-frame" title="Содержимое браузера" src="${escapeHtml(pages[pageIndex])}" referrerpolicy="no-referrer"></iframe>
+      <div class="browser-status"><span data-browser-status></span><a data-browser-external target="_blank" rel="noopener">Открыть в новой вкладке</a></div>
+    </div>`;
+  const frame = content.querySelector('.browser-frame');
+  const address = content.querySelector('.browser-address');
+  const status = content.querySelector('[data-browser-status]');
+  const external = content.querySelector('[data-browser-external]');
+  const back = content.querySelector('[data-browser-action="back"]');
+  const forward = content.querySelector('[data-browser-action="forward"]');
+
+  function render() {
+    frame.src = pages[pageIndex];
+    address.value = pages[pageIndex];
+    external.href = pages[pageIndex];
+    status.textContent = `Страница ${pageIndex + 1} из ${pages.length}`;
+    back.disabled = pageIndex === 0;
+    forward.disabled = pageIndex === pages.length - 1;
+  }
+
+  function navigate(value) {
+    const url = normalizeUrl(value);
+    pages = pages.slice(0, pageIndex + 1);
+    pages.push(url);
+    pageIndex = pages.length - 1;
+    render();
+  }
+
+  content.addEventListener('click', event => {
+    const actionButton = event.target.closest('[data-browser-action]');
+    if (actionButton) {
+      const action = actionButton.dataset.browserAction;
+      if (action === 'back' && pageIndex > 0) {
+        pageIndex -= 1;
+        render();
+      } else if (action === 'forward' && pageIndex < pages.length - 1) {
+        pageIndex += 1;
+        render();
+      } else if (action === 'reload') {
+        frame.src = pages[pageIndex];
+      } else if (action === 'go') {
+        navigate(address.value);
+      } else if (action === 'home') {
+        pages = ['https://example.com'];
+        pageIndex = 0;
+        render();
+      }
+      return;
+    }
+    const bookmark = event.target.closest('[data-browser-url]');
+    if (bookmark) {
+      navigate(bookmark.dataset.browserUrl);
+    }
+  });
+
+  address.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      navigate(address.value);
+    }
+  });
+
+  render();
+}
+
+function mountStore(content) {
+  function render() {
+    content.innerHTML = `
+      <div class="store-app">
+        <div class="store-heading"><div><h2>Магазин apps</h2><p>Устанавливайте apps прямо на главный экран.</p></div><span class="store-badge">Локально</span></div>
+        <div class="store-list">
+          ${STORE_CATALOG.map(app => {
+            const installed = Boolean(getApp(app.id));
+            return `<article class="store-item">${appIconMarkup(app)}<div class="store-item-info"><strong>${app.name}</strong><p>${app.description}</p></div><button class="store-action ${installed ? 'installed' : ''}" data-store-action="${installed ? 'uninstall' : 'install'}" data-store-id="${app.id}" type="button">${installed ? 'Удалить' : 'Установить'}</button></article>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+
+  content.addEventListener('click', event => {
+    const button = event.target.closest('[data-store-action]');
+    if (!button) {
+      return;
+    }
+    const id = button.dataset.storeId;
+    const catalogApp = STORE_CATALOG.find(app => app.id === id);
+    if (!catalogApp) {
+      return;
+    }
+    if (button.dataset.storeAction === 'install' && !getApp(id)) {
+      APPS.push(catalogApp);
+      saveInstalledApps();
+      renderLaunchers();
+      showToast(`${catalogApp.name} установлен`);
+    } else if (button.dataset.storeAction === 'uninstall' && getApp(id)) {
+      const index = APPS.findIndex(app => app.id === id);
+      if (index >= 0) {
+        APPS.splice(index, 1);
+      }
+      const state = openApps.get(id);
+      if (state) {
+        state.el.remove();
+        openApps.delete(id);
+        if (activeAppId === id) {
+          activeAppId = null;
+        }
+      }
+      saveInstalledApps();
+      renderLaunchers();
+      updateAppState();
+      showToast(`${catalogApp.name} удалён`);
+    }
+    render();
+  });
+
+  render();
+}
+
+function mountBuilder(content) {
+  function render() {
+    const customApps = APPS.filter(app => app.custom);
+    content.innerHTML = `
+      <div class="builder-app">
+        <div class="builder-heading"><h2>Конструктор apps</h2><p>Создайте своё приложение и виджет за несколько секунд.</p></div>
+        <form class="builder-form">
+          <label>Название<input name="name" required maxlength="40" placeholder="Мое приложение"></label>
+          <div class="builder-row">
+            <label>Цвет<select name="color"><option value="violet">Фиолетовый</option><option value="blue">Синий</option><option value="green">Зелёный</option><option value="orange">Оранжевый</option><option value="pink">Розовый</option></select></label>
+            <label>Тип<select name="widgetType"><option value="note">Заметка</option><option value="counter">Счётчик</option><option value="clock">Часы</option><option value="link">Ссылка</option></select></label>
+          </div>
+          <label>Содержимое<textarea name="content" placeholder="Текст заметки или ссылка"></textarea></label>
+          <label class="builder-checkbox"><input type="checkbox" name="showWidget"> Показать виджет на главном экране</label>
+          <button class="builder-submit" type="submit">Создать приложение</button>
+        </form>
+        <div class="builder-list-heading">Мои приложения</div>
+        <div class="builder-list">
+          ${customApps.length > 0 ? customApps.map(app => `<div class="builder-item"><span>${escapeHtml(app.name)}</span><small>${widgetLabel(app.widgetType)}</small><button data-delete-custom="${escapeHtml(app.id)}" type="button">Удалить</button></div>`).join('') : '<p class="builder-empty">Пока ничего не создано.</p>'}
+        </div>
+      </div>`;
+  }
+
+  content.addEventListener('submit', event => {
+    const form = event.target.closest('.builder-form');
+    if (!form) {
+      return;
+    }
+    event.preventDefault();
+    const data = new FormData(form);
+    const name = String(data.get('name') || '').trim();
+    if (!name) {
+      showToast('Введите название приложения');
+      return;
+    }
+    const item = {
+      id: `custom-${Date.now()}`,
+      name,
+      widgetType: String(data.get('widgetType')),
+      initialContent: String(data.get('content') || '').trim(),
+      showWidget: data.get('showWidget') === 'on',
+      color: String(data.get('color'))
+    };
+    APPS.push(makeCustomApp(item));
+    saveCustomApps();
+    renderLaunchers();
+    render();
+    showToast('Приложение создано');
+  });
+
+  content.addEventListener('click', event => {
+    const button = event.target.closest('[data-delete-custom]');
+    if (!button) {
+      return;
+    }
+    const id = button.dataset.deleteCustom;
+    const index = APPS.findIndex(app => app.custom && app.id === id);
+    if (index >= 0) {
+      APPS.splice(index, 1);
+    }
+    const state = openApps.get(id);
+    if (state) {
+      state.el.remove();
+      openApps.delete(id);
+      if (activeAppId === id) {
+        activeAppId = null;
+      }
+    }
+    saveCustomApps();
+    renderLaunchers();
+    updateAppState();
+    render();
+    showToast('Приложение удалено');
+  });
+
+  render();
+}
+
+function mountCustomApp(content, app) {
+  const storageKey = `ipados-custom-${app.id}`;
+  if (app.widgetType === 'counter') {
+    let count = 0;
+    try {
+      count = Number(localStorage.getItem(storageKey) || 0) || 0;
+    } catch {
+    }
+    content.innerHTML = `
+      <div class="custom-counter-app">
+        <span class="custom-counter-value" data-custom-counter>${count}</span>
+        <div class="custom-counter-controls"><button data-counter-action="decrement" type="button">−</button><button data-counter-action="reset" type="button">Сброс</button><button data-counter-action="increment" type="button">+</button></div>
+      </div>`;
+    const valueEl = content.querySelector('[data-custom-counter]');
+    function renderCounter() {
+      valueEl.textContent = count;
+      try {
+        localStorage.setItem(storageKey, String(count));
+      } catch {
+      }
+    }
+    content.addEventListener('click', event => {
+      const button = event.target.closest('[data-counter-action]');
+      if (!button) {
+        return;
+      }
+      if (button.dataset.counterAction === 'increment') {
+        count += 1;
+      } else if (button.dataset.counterAction === 'decrement') {
+        count -= 1;
+      } else if (button.dataset.counterAction === 'reset') {
+        count = 0;
+      }
+      renderCounter();
+    });
+    renderCounter();
+    return;
+  }
+  if (app.widgetType === 'clock') {
+    content.innerHTML = `<div class="custom-clock-app"><div class="clock-digital" data-clock-time></div><p>Текущее время</p></div>`;
+    updateClocks();
+    return;
+  }
+  if (app.widgetType === 'link') {
+    const url = normalizeUrl(app.initialContent || 'https://example.com');
+    content.innerHTML = `<div class="custom-link-app"><iframe src="${escapeHtml(url)}" title="${escapeHtml(app.name)}" referrerpolicy="no-referrer"></iframe><a href="${escapeHtml(url)}" target="_blank" rel="noopener">Открыть ссылку</a></div>`;
+    return;
+  }
+  let value = app.initialContent || '';
+  try {
+    value = localStorage.getItem(storageKey) || value;
+  } catch {
+  }
+  content.innerHTML = `<div class="custom-note-app"><textarea aria-label="Текст виджета" placeholder="Запишите что-нибудь...">${escapeHtml(value)}</textarea><span>Сохраняется автоматически</span></div>`;
+  const textarea = content.querySelector('textarea');
+  textarea.addEventListener('input', () => {
+    try {
+      localStorage.setItem(storageKey, textarea.value);
+    } catch {
+    }
+  });
+}
+
+function mountCalendar(content) {
+  let visible = new Date();
+  let selected = new Date().getDate();
+  const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+
+  function render() {
+    const year = visible.getFullYear();
+    const month = visible.getMonth();
+    const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
+    const days = new Date(year, month + 1, 0).getDate();
+    const today = new Date();
+    content.innerHTML = `
+      <div class="calendar-app">
+        <div class="calendar-header"><button data-calendar-action="prev" type="button">‹</button><strong>${monthNames[month]} ${year}</strong><button data-calendar-action="next" type="button">›</button></div>
+        <div class="calendar-grid">
+          ${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(day => `<span class="calendar-weekday">${day}</span>`).join('')}
+          ${Array.from({ length: firstDay }, () => '<span></span>').join('')}
+          ${Array.from({ length: days }, (_, index) => index + 1).map(day => `<button class="calendar-day ${day === selected && month === today.getMonth() && year === today.getFullYear() ? 'active' : ''}" data-calendar-day="${day}" type="button">${day}</button>`).join('')}
+        </div>
+        <p class="calendar-hint">Нажмите на дату, чтобы выбрать её.</p>
+      </div>`;
+  }
+
+  content.addEventListener('click', event => {
+    const action = event.target.closest('[data-calendar-action]');
+    if (action) {
+      visible = new Date(visible.getFullYear(), visible.getMonth() + (action.dataset.calendarAction === 'next' ? 1 : -1), 1);
+      render();
+      return;
+    }
+    const day = event.target.closest('[data-calendar-day]');
+    if (day) {
+      selected = Number(day.dataset.calendarDay);
+      render();
+    }
+  });
+
+  render();
+}
+
+const CONTACTS = [
+  { id: 1, name: 'Анна Смирнова', phone: '+7 900 123-45-67', role: 'Дизайн' },
+  { id: 2, name: 'Иван Петров', phone: '+7 900 765-43-21', role: 'Разработка' },
+  { id: 3, name: 'Мария Кузнецова', phone: '+7 900 555-12-12', role: 'Продукты' }
+];
+
+function mountContacts(content) {
+  let query = '';
+  content.innerHTML = `<div class="contacts-app"><input class="contacts-search" placeholder="Поиск контактов" aria-label="Поиск контактов"><div class="contact-list"></div></div>`;
+  const list = content.querySelector('.contact-list');
+  const search = content.querySelector('.contacts-search');
+
+  function renderList() {
+    const filtered = CONTACTS.filter(contact => `${contact.name} ${contact.role}`.toLowerCase().includes(query.toLowerCase()));
+    list.innerHTML = filtered.length > 0 ? filtered.map(contact => `<button class="contact-item" data-contact-id="${contact.id}" type="button"><span class="contact-avatar">${contact.name.charAt(0)}</span><span><strong>${contact.name}</strong><small>${contact.role} · ${contact.phone}</small></span></button>`).join('') : '<p class="builder-empty">Контакты не найдены.</p>';
+  }
+
+  search.addEventListener('input', () => {
+    query = search.value;
+    renderList();
+  });
+  list.addEventListener('click', event => {
+    const item = event.target.closest('[data-contact-id]');
+    if (item) {
+      const contact = CONTACTS.find(entry => entry.id === Number(item.dataset.contactId));
+      showToast(`Звонок: ${contact.name}`);
+    }
+  });
+  renderList();
+}
+
+const BOOKS = [
+  { title: 'Мастер и Маргарита', author: 'М. Булгаков', text: 'Рукописи не горят. Это одна из самых известных строк русской литературы.' },
+  { title: 'Преступление и наказание', author: 'Ф. Достоевский', text: 'Роман о совести, свободе и ответственности человека.' },
+  { title: 'Война и мир', author: 'Л. Толстой', text: 'Эпическая история любви, семьи и истории.' }
+];
+
+function mountBooks(content) {
+  let selected = null;
+  function render() {
+    if (selected === null) {
+      content.innerHTML = `<div class="books-app"><h2>Моя библиотека</h2><div class="book-list">${BOOKS.map((book, index) => `<button class="book-item" data-book-index="${index}" type="button"><span class="book-cover">${book.title.charAt(0)}</span><span><strong>${book.title}</strong><small>${book.author}</small></span></button>`).join('')}</div></div>`;
+      return;
+    }
+    const book = BOOKS[selected];
+    content.innerHTML = `<div class="reader-app"><button class="reader-back" data-book-action="back" type="button">← Библиотека</button><h2>${book.title}</h2><p class="reader-author">${book.author}</p><p class="reader-text">${book.text}</p><div class="reader-controls"><button data-book-action="prev" type="button">← Предыдущая</button><span>${selected + 1} / ${BOOKS.length}</span><button data-book-action="next" type="button">Следующая →</button></div></div>`;
+  }
+  content.addEventListener('click', event => {
+    const book = event.target.closest('[data-book-index]');
+    if (book) {
+      selected = Number(book.dataset.bookIndex);
+      render();
+      return;
+    }
+    const action = event.target.closest('[data-book-action]');
+    if (!action) {
+      return;
+    }
+    if (action.dataset.bookAction === 'back') {
+      selected = null;
+    } else if (action.dataset.bookAction === 'prev') {
+      selected = (selected - 1 + BOOKS.length) % BOOKS.length;
+    } else if (action.dataset.bookAction === 'next') {
+      selected = (selected + 1) % BOOKS.length;
+    }
+    render();
+  });
+  render();
+}
+
+loadInstalledApps();
+loadCustomApps();
 
 renderLaunchers();
 applySettings();
