@@ -36,12 +36,11 @@ const APPS = [
 ];
 
 const DOCK_IDS = ['notes', 'calculator', 'music', 'photos', 'settings'];
-const openWindows = new Map();
+const openApps = new Map();
 const DEFAULT_SETTINGS = {
   dark: false,
   reduceMotion: false,
   wallpaper: 'aurora',
-  fullscreenApps: true,
   wifi: true,
   bluetooth: true,
   airplane: false,
@@ -50,8 +49,7 @@ const DEFAULT_SETTINGS = {
   brightness: 100,
   volume: 70
 };
-let activeWindowId = null;
-let zCounter = 20;
+let activeAppId = null;
 let settings = loadSettings();
 
 const HTML_ESCAPES = {
@@ -126,19 +124,11 @@ function applySettings() {
   screenEl.classList.toggle('bluetooth-off', Boolean(settings.airplane || !settings.bluetooth));
   screenEl.style.setProperty('--dim', String(((100 - Number(settings.brightness)) / 100) * 0.65));
   wallpaperEl.className = `wallpaper wallpaper-${settings.wallpaper}`;
-  openWindows.forEach(win => {
-    if (!settings.fullscreenApps && win.fullscreen) {
-      win.fullscreen = false;
-      win.maximized = false;
-      win.el.classList.remove('fullscreen', 'maximized');
-      win.el.style.zIndex = '';
-    }
-  });
   try {
     localStorage.setItem('ipados-settings', JSON.stringify(settings));
   } catch {
   }
-  updateWindowState();
+  updateAppState();
 }
 
 function toggleSystemSetting(key) {
@@ -610,7 +600,6 @@ function mountSettings(content) {
       <div class="settings-app">
         <section class="settings-group">
           <h3>Система</h3>
-          ${toggleRow('fullscreenApps', 'Приложения на весь экран')}
           ${toggleRow('wifi', 'Wi‑Fi')}
           ${toggleRow('bluetooth', 'Bluetooth')}
           ${toggleRow('airplane', 'Режим полёта')}
@@ -835,119 +824,20 @@ function getApp(id) {
   return APPS.find(app => app.id === id);
 }
 
-function applyWindowMode(win) {
-  win.el.classList.toggle('fullscreen', win.fullscreen);
-  win.el.classList.toggle('maximized', win.maximized);
-}
-
-function minimizeOtherWindows(id) {
-  openWindows.forEach((win, windowId) => {
-    if (windowId !== id) {
-      win.el.classList.add('minimized');
-    }
+function updateAppState() {
+  const visibleApps = Array.from(openApps.values()).filter(app => !app.el.classList.contains('minimized'));
+  const hasVisibleApp = visibleApps.length > 0;
+  homeScreenEl.classList.toggle('dimmed', hasVisibleApp);
+  screenEl.classList.toggle('app-open', hasVisibleApp);
+  dockEl.querySelectorAll('.app-launch').forEach(button => {
+    button.classList.toggle('running', openApps.has(button.dataset.appId));
   });
 }
 
 function goHome() {
-  openWindows.forEach(win => win.el.classList.add('minimized'));
-  activeWindowId = null;
-  updateWindowState();
-}
-
-function updateWindowState() {
-  const visibleWindows = Array.from(openWindows.values()).filter(win => !win.el.classList.contains('minimized'));
-  const hasVisibleWindow = visibleWindows.length > 0;
-  const hasFullscreenWindow = visibleWindows.some(win => win.fullscreen);
-  homeScreenEl.classList.toggle('dimmed', hasVisibleWindow);
-  screenEl.classList.toggle('app-open', hasFullscreenWindow);
-  dockEl.querySelectorAll('.app-launch').forEach(button => {
-    button.classList.toggle('running', openWindows.has(button.dataset.appId));
-  });
-}
-
-function focusWindow(id) {
-  const win = openWindows.get(id);
-  if (!win) {
-    return;
-  }
-  activeWindowId = id;
-  win.el.style.zIndex = win.fullscreen ? '100' : String(++zCounter);
-}
-
-function closeApp(id) {
-  const win = openWindows.get(id);
-  if (!win) {
-    return;
-  }
-  win.el.remove();
-  openWindows.delete(id);
-  if (activeWindowId === id) {
-    activeWindowId = null;
-  }
-  updateWindowState();
-}
-
-function minimizeApp(id) {
-  const win = openWindows.get(id);
-  if (!win) {
-    return;
-  }
-  win.el.classList.add('minimized');
-  if (activeWindowId === id) {
-    activeWindowId = null;
-  }
-  updateWindowState();
-}
-
-function toggleMaximize(id) {
-  const win = openWindows.get(id);
-  if (!win) {
-    return;
-  }
-  if (settings.fullscreenApps) {
-    win.fullscreen = !win.fullscreen;
-    win.maximized = win.fullscreen;
-  } else {
-    win.fullscreen = false;
-    win.maximized = !win.maximized;
-  }
-  applyWindowMode(win);
-  focusWindow(id);
-  updateWindowState();
-}
-
-function startDrag(event, id) {
-  if (event.button !== 0 || event.target.closest('button')) {
-    return;
-  }
-  const win = openWindows.get(id);
-  if (!win || win.fullscreen || win.maximized || win.el.classList.contains('minimized')) {
-    return;
-  }
-  event.preventDefault();
-  focusWindow(id);
-  const layerRect = windowsLayerEl.getBoundingClientRect();
-  const startX = event.clientX;
-  const startY = event.clientY;
-  const startLeft = Number.parseFloat(win.el.style.left) || 0;
-  const startTop = Number.parseFloat(win.el.style.top) || 0;
-
-  function onMove(moveEvent) {
-    const maxLeft = Math.max(0, layerRect.width - win.el.offsetWidth);
-    const maxTop = Math.max(0, layerRect.height - 46);
-    const left = Math.max(-win.el.offsetWidth + 90, Math.min(maxLeft, startLeft + moveEvent.clientX - startX));
-    const top = Math.max(0, Math.min(maxTop, startTop + moveEvent.clientY - startY));
-    win.el.style.left = `${left}px`;
-    win.el.style.top = `${top}px`;
-  }
-
-  function onUp() {
-    window.removeEventListener('pointermove', onMove);
-    window.removeEventListener('pointerup', onUp);
-  }
-
-  window.addEventListener('pointermove', onMove);
-  window.addEventListener('pointerup', onUp);
+  openApps.forEach(app => app.el.classList.add('minimized'));
+  activeAppId = null;
+  updateAppState();
 }
 
 function openApp(id) {
@@ -956,84 +846,36 @@ function openApp(id) {
     return;
   }
   hideControlCenter();
-  if (settings.fullscreenApps) {
-    minimizeOtherWindows(id);
-  }
-  if (openWindows.has(id)) {
-    const existing = openWindows.get(id);
-    existing.el.classList.remove('minimized');
-    if (settings.fullscreenApps) {
-      existing.fullscreen = true;
-      existing.maximized = true;
-      applyWindowMode(existing);
+  openApps.forEach((openAppState, appId) => {
+    if (appId !== id) {
+      openAppState.el.classList.add('minimized');
     }
-    focusWindow(id);
-    updateWindowState();
+  });
+  if (openApps.has(id)) {
+    const existing = openApps.get(id);
+    existing.el.classList.remove('minimized');
+    activeAppId = id;
+    updateAppState();
     return;
   }
 
   const el = document.createElement('section');
-  const fullscreen = settings.fullscreenApps;
-  el.className = `app-window${fullscreen ? ' fullscreen maximized' : ''}`;
+  el.className = 'app-screen';
   el.dataset.appId = id;
   el.setAttribute('aria-label', app.name);
   el.innerHTML = `
-    <header class="window-titlebar">
-      <div class="window-leading">
-        <div class="traffic-lights">
-          <button class="traffic-light close" data-window-action="close" aria-label="Закрыть" type="button"></button>
-          <button class="traffic-light minimize" data-window-action="minimize" aria-label="Свернуть" type="button"></button>
-          <button class="traffic-light maximize" data-window-action="maximize" aria-label="Развернуть" type="button"></button>
-        </div>
-        <button class="mobile-back" data-window-action="home" aria-label="Назад на домашний экран" type="button">‹</button>
-      </div>
-      <span class="window-title">${app.name}</span>
-      <span></span>
+    <header class="app-header">
+      <button class="mobile-back" data-app-action="home" aria-label="Назад на домашний экран" type="button">‹</button>
+      <span class="app-title">${app.name}</span>
+      <span class="app-header-spacer"></span>
     </header>
-    <div class="window-content"></div>`;
-
-  const layerRect = windowsLayerEl.getBoundingClientRect();
-  const width = Math.min(app.width, layerRect.width * 0.84);
-  const height = Math.min(app.height, layerRect.height * 0.88);
-  const offset = (openWindows.size % 6) * 26;
-  const left = Math.max(12, Math.min(layerRect.width - width - 12, (layerRect.width - width) / 2 + offset - 40));
-  const top = Math.max(12, Math.min(layerRect.height - height - 12, (layerRect.height - height) / 2 + offset - 40));
-  el.style.width = `${width}px`;
-  el.style.height = `${height}px`;
-  el.style.left = `${left}px`;
-  el.style.top = `${top}px`;
+    <div class="app-content"></div>`;
   windowsLayerEl.appendChild(el);
-
-  const win = { el, app, maximized: fullscreen, fullscreen };
-  openWindows.set(id, win);
-  app.mount(el.querySelector('.window-content'));
-
-  el.addEventListener('pointerdown', () => focusWindow(id));
-  const titlebar = el.querySelector('.window-titlebar');
-  titlebar.addEventListener('pointerdown', pointerEvent => startDrag(pointerEvent, id));
-  titlebar.addEventListener('dblclick', pointerEvent => {
-    if (!pointerEvent.target.closest('button')) {
-      toggleMaximize(id);
-    }
-  });
-  el.querySelectorAll('[data-window-action]').forEach(button => {
-    button.addEventListener('click', clickEvent => {
-      clickEvent.stopPropagation();
-      const action = button.dataset.windowAction;
-      if (action === 'close') {
-        closeApp(id);
-      } else if (action === 'minimize') {
-        minimizeApp(id);
-      } else if (action === 'maximize') {
-        toggleMaximize(id);
-      } else if (action === 'home') {
-        goHome();
-      }
-    });
-  });
-
-  focusWindow(id);
-  updateWindowState();
+  openApps.set(id, { el, app });
+  app.mount(el.querySelector('.app-content'));
+  el.querySelector('[data-app-action="home"]').addEventListener('click', goHome);
+  activeAppId = id;
+  updateAppState();
 }
 
 document.addEventListener('click', event => {
@@ -1049,8 +891,8 @@ document.addEventListener('keydown', event => {
   }
   if (!controlCenterEl.hidden) {
     hideControlCenter();
-  } else if (activeWindowId) {
-    minimizeApp(activeWindowId);
+  } else if (activeAppId) {
+    goHome();
   }
 });
 
