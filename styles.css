@@ -1269,6 +1269,406 @@ textarea:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.status-bar {
+  z-index: 110;
+}
+
+.ipad-screen.wireless-off .wifi-status,
+.ipad-screen.bluetooth-off .bluetooth-status {
+  opacity: 0.25;
+}
+
+.control-center-button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  pointer-events: auto;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.control-center-button:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: rotate(8deg);
+}
+
+.control-center-button svg {
+  width: 17px;
+  height: 17px;
+}
+
+.control-center {
+  position: absolute;
+  top: 48px;
+  right: 20px;
+  z-index: 150;
+  width: min(350px, calc(100% - 40px));
+  max-height: calc(100% - 70px);
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 24px;
+  background: rgba(28, 28, 32, 0.88);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(30px);
+  color: #fff;
+  animation: control-in 0.22s ease both;
+}
+
+@keyframes control-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.control-center-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.control-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 20px;
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.control-tile {
+  min-height: 82px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  text-align: left;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.control-tile:hover {
+  transform: translateY(-2px);
+}
+
+.control-tile.active {
+  background: #0a84ff;
+}
+
+.control-tile-icon {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.control-tile > span:nth-child(2) {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.control-tile small {
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+.control-slider {
+  display: block;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.control-slider > span {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.control-slider input,
+.setting-range-row input {
+  width: 100%;
+  accent-color: #0a84ff;
+}
+
+.ipad-screen::before,
+.ipad-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ipad-screen::before {
+  z-index: 180;
+  background: rgba(0, 0, 0, var(--dim, 0));
+}
+
+.ipad-screen::after {
+  z-index: 181;
+  background: rgba(255, 140, 40, 0.14);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.ipad-screen.night-shift::after {
+  opacity: 1;
+}
+
+.ipad-screen.app-open .dock {
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
+  transform: translateX(-50%) translateY(24px);
+}
+
+.ipad-screen.app-open .home-indicator {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(12px);
+}
+
+.app-window.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 0;
+  box-shadow: none !important;
+  animation: app-fullscreen-in 0.3s ease both;
+}
+
+@keyframes app-fullscreen-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.window-leading {
+  display: flex;
+  align-items: center;
+}
+
+.mobile-back {
+  display: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0 0 3px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.07);
+  color: inherit;
+  font-size: 27px;
+  line-height: 1;
+}
+
+.app-window.fullscreen .window-titlebar {
+  flex-basis: 86px;
+  height: 86px;
+  grid-template-columns: 48px 1fr 48px;
+  padding: 40px 16px 0;
+}
+
+.app-window.fullscreen .traffic-lights {
+  display: none;
+}
+
+.app-window.fullscreen .mobile-back {
+  display: grid;
+}
+
+.app-window.fullscreen .window-title {
+  font-size: 15px;
+}
+
+.icon-stopwatch {
+  background: linear-gradient(160deg, #ff9f0a, #ff5f57);
+  color: #fff;
+}
+
+.stopwatch-app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 34px 24px 24px;
+  background: linear-gradient(145deg, #111114, #303038);
+  color: #fff;
+  text-align: center;
+}
+
+.stopwatch-label {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.6;
+}
+
+.stopwatch-display {
+  margin: 30px 0;
+  font-size: clamp(48px, 8vw, 82px);
+  font-weight: 200;
+  letter-spacing: -3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stopwatch-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.stopwatch-controls button {
+  min-width: 92px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stopwatch-primary {
+  background: #34c759;
+  color: #062b12;
+}
+
+.stopwatch-secondary {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.stopwatch-controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.stopwatch-laps {
+  width: min(420px, 100%);
+  margin-top: 26px;
+  overflow: auto;
+}
+
+.stopwatch-lap {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-variant-numeric: tabular-nums;
+}
+
+.stopwatch-lap span {
+  opacity: 0.6;
+}
+
+.stopwatch-empty {
+  opacity: 0.45;
+  font-size: 13px;
+}
+
+.setting-range-row {
+  display: grid;
+  grid-template-columns: 1fr minmax(100px, 180px) 44px;
+}
+
+.setting-range-row output {
+  font-size: 12px;
+  text-align: right;
+  opacity: 0.6;
+}
+
+.settings-action {
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px;
+  border-radius: 10px;
+  background: #0a84ff;
+  color: #fff;
+  font-weight: 600;
+}
+
+.settings-action.danger {
+  background: rgba(255, 69, 58, 0.14);
+  color: #ff453a;
+}
+
+.toast {
+  position: absolute;
+  bottom: 112px;
+  left: 50%;
+  z-index: 190;
+  max-width: calc(100% - 40px);
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: 13px;
+  pointer-events: none;
+  animation: toast-in 0.2s ease both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@media (max-width: 800px) {
+  .control-center {
+    right: 12px;
+    width: calc(100% - 24px);
+  }
+
+  .setting-range-row {
+    grid-template-columns: 1fr minmax(80px, 130px) 40px;
+  }
+
+  .stopwatch-controls button {
+    min-width: 78px;
+    padding: 11px 12px;
+  }
+}
+
 @media (max-width: 800px) {
   .home-screen {
     padding: 16px 20px;
