@@ -10,6 +10,8 @@ const appGridEl = document.getElementById('appGrid');
 const windowsLayerEl = document.getElementById('windowsLayer');
 const dockEl = document.getElementById('dock');
 const homeIndicatorEl = document.getElementById('homeIndicator');
+const controlCenterEl = document.getElementById('controlCenter');
+const controlCenterButtonEl = document.getElementById('controlCenterButton');
 
 const ICONS = {
   notes: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M15 3v4h4M9 11h6M9 15h6"/></svg>`,
@@ -18,7 +20,8 @@ const ICONS = {
   music: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>`,
   photos: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a5 5 0 0 1 5 5c0 2.8-2.2 5-5 5S7 9.8 7 7a5 5 0 0 1 5-5zM22 12a5 5 0 0 1-5 5c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5zM12 22a5 5 0 0 1-5-5c0-2.8 2.2-5 5-5s5 2.2 5 5a5 5 0 0 1-5 5zM2 12a5 5 0 0 1 5-5c2.8 0 5 2.2 5 5s-2.2 5-5 5a5 5 0 0 1-5-5z" opacity=".92"/></svg>`,
   settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z"/></svg>`,
-  clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`
+  clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  stopwatch: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3M18 5l2-2"/></svg>`
 };
 
 const APPS = [
@@ -28,11 +31,25 @@ const APPS = [
   { id: 'music', name: 'Музыка', icon: 'music', iconClass: 'icon-music', width: 640, height: 430, mount: mountMusic },
   { id: 'photos', name: 'Фото', icon: 'photos', iconClass: 'icon-photos', width: 560, height: 460, mount: mountPhotos },
   { id: 'settings', name: 'Настройки', icon: 'settings', iconClass: 'icon-settings', width: 520, height: 480, mount: mountSettings },
-  { id: 'clock', name: 'Часы', icon: 'clock', iconClass: 'icon-clock', width: 520, height: 420, mount: mountClock }
+  { id: 'clock', name: 'Часы', icon: 'clock', iconClass: 'icon-clock', width: 520, height: 420, mount: mountClock },
+  { id: 'stopwatch', name: 'Секундомер', icon: 'stopwatch', iconClass: 'icon-stopwatch', width: 520, height: 460, mount: mountStopwatch }
 ];
 
 const DOCK_IDS = ['notes', 'calculator', 'music', 'photos', 'settings'];
 const openWindows = new Map();
+const DEFAULT_SETTINGS = {
+  dark: false,
+  reduceMotion: false,
+  wallpaper: 'aurora',
+  fullscreenApps: true,
+  wifi: true,
+  bluetooth: true,
+  airplane: false,
+  sound: true,
+  nightShift: false,
+  brightness: 100,
+  volume: 70
+};
 let activeWindowId = null;
 let zCounter = 20;
 let settings = loadSettings();
@@ -93,23 +110,59 @@ function updateClocks() {
 }
 
 function loadSettings() {
-  const defaults = { dark: false, reduceMotion: false, wallpaper: 'aurora' };
   try {
     const saved = JSON.parse(localStorage.getItem('ipados-settings') || '{}');
-    return { ...defaults, ...(saved && typeof saved === 'object' ? saved : {}) };
+    return { ...DEFAULT_SETTINGS, ...(saved && typeof saved === 'object' ? saved : {}) };
   } catch {
-    return defaults;
+    return { ...DEFAULT_SETTINGS };
   }
 }
 
 function applySettings() {
   screenEl.classList.toggle('dark', Boolean(settings.dark));
   screenEl.classList.toggle('reduce-motion', Boolean(settings.reduceMotion));
+  screenEl.classList.toggle('night-shift', Boolean(settings.nightShift));
+  screenEl.classList.toggle('wireless-off', Boolean(settings.airplane || !settings.wifi));
+  screenEl.classList.toggle('bluetooth-off', Boolean(settings.airplane || !settings.bluetooth));
+  screenEl.style.setProperty('--dim', String(((100 - Number(settings.brightness)) / 100) * 0.65));
   wallpaperEl.className = `wallpaper wallpaper-${settings.wallpaper}`;
+  openWindows.forEach(win => {
+    if (!settings.fullscreenApps && win.fullscreen) {
+      win.fullscreen = false;
+      win.maximized = false;
+      win.el.classList.remove('fullscreen', 'maximized');
+      win.el.style.zIndex = '';
+    }
+  });
   try {
     localStorage.setItem('ipados-settings', JSON.stringify(settings));
   } catch {
   }
+  updateWindowState();
+}
+
+function toggleSystemSetting(key) {
+  if (key === 'airplane') {
+    settings.airplane = !settings.airplane;
+    settings.wifi = !settings.airplane;
+    settings.bluetooth = !settings.airplane;
+  } else {
+    settings[key] = !settings[key];
+    if ((key === 'wifi' || key === 'bluetooth') && settings[key]) {
+      settings.airplane = false;
+    }
+  }
+  applySettings();
+}
+
+function showToast(message) {
+  screenEl.querySelector('.toast')?.remove();
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.setAttribute('role', 'status');
+  toast.textContent = message;
+  screenEl.appendChild(toast);
+  setTimeout(() => toast.remove(), 1800);
 }
 
 function loadNotes() {
@@ -546,19 +599,28 @@ function mountPhotos(content) {
 }
 
 function mountSettings(content) {
+  const toggleRow = (key, label) => `
+    <div class="setting-row">
+      <span>${label}</span>
+      <button class="switch ${settings[key] ? 'on' : ''}" data-setting="${key}" role="switch" aria-checked="${Boolean(settings[key])}" aria-label="${label}" type="button"></button>
+    </div>`;
+
   function render() {
     content.innerHTML = `
       <div class="settings-app">
         <section class="settings-group">
+          <h3>Система</h3>
+          ${toggleRow('fullscreenApps', 'Приложения на весь экран')}
+          ${toggleRow('wifi', 'Wi‑Fi')}
+          ${toggleRow('bluetooth', 'Bluetooth')}
+          ${toggleRow('airplane', 'Режим полёта')}
+          ${toggleRow('sound', 'Звук')}
+          ${toggleRow('nightShift', 'Ночной режим')}
+        </section>
+        <section class="settings-group">
           <h3>Оформление</h3>
-          <div class="setting-row">
-            <span>Тёмная тема</span>
-            <button class="switch ${settings.dark ? 'on' : ''}" data-setting="dark" role="switch" aria-checked="${settings.dark}" aria-label="Тёмная тема" type="button"></button>
-          </div>
-          <div class="setting-row">
-            <span>Уменьшить движение</span>
-            <button class="switch ${settings.reduceMotion ? 'on' : ''}" data-setting="reduceMotion" role="switch" aria-checked="${settings.reduceMotion}" aria-label="Уменьшить движение" type="button"></button>
-          </div>
+          ${toggleRow('dark', 'Тёмная тема')}
+          ${toggleRow('reduceMotion', 'Уменьшить движение')}
         </section>
         <section class="settings-group">
           <h3>Обои</h3>
@@ -567,9 +629,27 @@ function mountSettings(content) {
           </div>
         </section>
         <section class="settings-group">
+          <h3>Звук и отображение</h3>
+          <div class="setting-row setting-range-row">
+            <span>Яркость</span>
+            <input type="range" min="20" max="100" value="${settings.brightness}" data-settings-range="brightness" aria-label="Яркость">
+            <output data-setting-value="brightness">${settings.brightness}%</output>
+          </div>
+          <div class="setting-row setting-range-row">
+            <span>Громкость</span>
+            <input type="range" min="0" max="100" value="${settings.volume}" data-settings-range="volume" aria-label="Громкость" ${settings.sound ? '' : 'disabled'}>
+            <output data-setting-value="volume">${settings.volume}%</output>
+          </div>
+        </section>
+        <section class="settings-group">
+          <h3>Хранилище</h3>
+          <div class="setting-row"><span>Локальные данные</span><span class="setting-value">Заметки и настройки</span></div>
+          <button class="settings-action danger" data-settings-action="reset" type="button">Сбросить все настройки</button>
+        </section>
+        <section class="settings-group">
           <h3>Об этом iPad</h3>
           <div class="setting-row"><span>Модель</span><span class="setting-value">iPad Pro 11”</span></div>
-          <div class="setting-row"><span>Система</span><span class="setting-value">iPadOS 18 · симулятор</span></div>
+          <div class="setting-row"><span>Система</span><span class="setting-value">iPadOS 18 · глобальное обновление</span></div>
           <div class="setting-row"><span>Накопитель</span><span class="setting-value">256 ГБ</span></div>
         </section>
       </div>`;
@@ -578,9 +658,7 @@ function mountSettings(content) {
   content.addEventListener('click', event => {
     const toggle = event.target.closest('[data-setting]');
     if (toggle) {
-      const key = toggle.dataset.setting;
-      settings[key] = !settings[key];
-      applySettings();
+      toggleSystemSetting(toggle.dataset.setting);
       render();
       return;
     }
@@ -589,8 +667,115 @@ function mountSettings(content) {
       settings.wallpaper = wallpaperOption.dataset.wallpaper;
       applySettings();
       render();
+      return;
+    }
+    const action = event.target.closest('[data-settings-action]');
+    if (action?.dataset.settingsAction === 'reset' && confirm('Сбросить все настройки симулятора?')) {
+      settings = { ...DEFAULT_SETTINGS };
+      applySettings();
+      render();
+      showToast('Настройки сброшены');
     }
   });
+
+  content.addEventListener('input', event => {
+    const range = event.target.closest('[data-settings-range]');
+    if (!range) {
+      return;
+    }
+    const key = range.dataset.settingsRange;
+    settings[key] = Number(range.value);
+    if (key === 'volume' && settings.volume > 0) {
+      settings.sound = true;
+    }
+    applySettings();
+    const output = content.querySelector(`[data-setting-value="${key}"]`);
+    if (output) {
+      output.textContent = `${settings[key]}%`;
+    }
+  });
+
+  render();
+}
+
+function mountStopwatch(content) {
+  let running = false;
+  let startedAt = 0;
+  let elapsed = 0;
+  let laps = [];
+  content.innerHTML = `
+    <div class="stopwatch-app">
+      <p class="stopwatch-label">Секундомер</p>
+      <div class="stopwatch-display" data-stopwatch-display>00:00.00</div>
+      <div class="stopwatch-controls">
+        <button class="stopwatch-secondary" data-stopwatch-action="reset" type="button">Сброс</button>
+        <button class="stopwatch-primary" data-stopwatch-action="toggle" type="button">Старт</button>
+        <button class="stopwatch-secondary" data-stopwatch-action="lap" type="button">Круг</button>
+      </div>
+      <div class="stopwatch-laps" data-stopwatch-laps></div>
+    </div>`;
+  const displayEl = content.querySelector('[data-stopwatch-display]');
+  const toggleEl = content.querySelector('[data-stopwatch-action="toggle"]');
+  const lapEl = content.querySelector('[data-stopwatch-action="lap"]');
+  const lapsEl = content.querySelector('[data-stopwatch-laps]');
+
+  function currentElapsed() {
+    return elapsed + (running ? Date.now() - startedAt : 0);
+  }
+
+  function formatStopwatch(milliseconds) {
+    const hundredths = Math.floor(milliseconds / 10);
+    const minutes = Math.floor(hundredths / 6000);
+    const seconds = Math.floor((hundredths % 6000) / 100);
+    const remainder = hundredths % 100;
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(remainder).padStart(2, '0')}`;
+  }
+
+  function render() {
+    displayEl.textContent = formatStopwatch(currentElapsed());
+    toggleEl.textContent = running ? 'Пауза' : elapsed > 0 ? 'Продолжить' : 'Старт';
+    lapEl.disabled = !running;
+    lapsEl.innerHTML = laps.length > 0
+      ? laps.map((lap, index) => `<div class="stopwatch-lap"><span>Круг ${laps.length - index}</span><strong>${formatStopwatch(lap)}</strong></div>`).join('')
+      : '<p class="stopwatch-empty">Круги появятся здесь</p>';
+  }
+
+  content.addEventListener('click', event => {
+    const button = event.target.closest('[data-stopwatch-action]');
+    if (!button) {
+      return;
+    }
+    const action = button.dataset.stopwatchAction;
+    if (action === 'toggle') {
+      if (running) {
+        elapsed = currentElapsed();
+        running = false;
+      } else {
+        startedAt = Date.now();
+        running = true;
+      }
+      render();
+    } else if (action === 'lap' && running) {
+      laps.unshift(currentElapsed());
+      render();
+    } else if (action === 'reset') {
+      running = false;
+      startedAt = 0;
+      elapsed = 0;
+      laps = [];
+      render();
+    }
+  });
+
+  const timer = setInterval(() => {
+    if (!content.isConnected) {
+      clearInterval(timer);
+      return;
+    }
+    if (running) {
+      render();
+    }
+  }, 50);
 
   render();
 }
@@ -609,13 +794,72 @@ function mountClock(content) {
   updateClocks();
 }
 
+function renderControlCenter() {
+  if (!controlCenterEl) {
+    return;
+  }
+  const wireless = settings.wifi && !settings.airplane;
+  const bluetooth = settings.bluetooth && !settings.airplane;
+  const tiles = [
+    { key: 'wifi', label: 'Wi‑Fi', icon: 'Wi', active: wireless },
+    { key: 'bluetooth', label: 'Bluetooth', icon: 'BT', active: bluetooth },
+    { key: 'airplane', label: 'Полёт', icon: '✈', active: settings.airplane },
+    { key: 'dark', label: 'Тёмная тема', icon: '◐', active: settings.dark },
+    { key: 'nightShift', label: 'Ночной режим', icon: '☾', active: settings.nightShift },
+    { key: 'sound', label: 'Звук', icon: 'Vol', active: settings.sound }
+  ];
+  controlCenterEl.innerHTML = `
+    <div class="control-center-header">
+      <strong>Пункт управления</strong>
+      <button class="control-close" data-control-action="close" aria-label="Закрыть пункт управления" type="button">×</button>
+    </div>
+    <div class="control-grid">
+      ${tiles.map(tile => `<button class="control-tile ${tile.active ? 'active' : ''}" data-control-toggle="${tile.key}" aria-pressed="${tile.active}" type="button"><span class="control-tile-icon">${tile.icon}</span><span>${tile.label}</span><small>${tile.active ? 'Вкл' : 'Выкл'}</small></button>`).join('')}
+    </div>
+    <label class="control-slider">
+      <span>Яркость <output>${settings.brightness}%</output></span>
+      <input type="range" min="20" max="100" value="${settings.brightness}" data-control-range="brightness">
+    </label>
+    <label class="control-slider">
+      <span>Громкость <output>${settings.volume}%</output></span>
+      <input type="range" min="0" max="100" value="${settings.volume}" data-control-range="volume" ${settings.sound ? '' : 'disabled'}>
+    </label>`;
+}
+
+function hideControlCenter() {
+  controlCenterEl.hidden = true;
+  controlCenterButtonEl.setAttribute('aria-expanded', 'false');
+}
+
 function getApp(id) {
   return APPS.find(app => app.id === id);
 }
 
+function applyWindowMode(win) {
+  win.el.classList.toggle('fullscreen', win.fullscreen);
+  win.el.classList.toggle('maximized', win.maximized);
+}
+
+function minimizeOtherWindows(id) {
+  openWindows.forEach((win, windowId) => {
+    if (windowId !== id) {
+      win.el.classList.add('minimized');
+    }
+  });
+}
+
+function goHome() {
+  openWindows.forEach(win => win.el.classList.add('minimized'));
+  activeWindowId = null;
+  updateWindowState();
+}
+
 function updateWindowState() {
-  const hasVisibleWindow = Array.from(openWindows.values()).some(win => !win.el.classList.contains('minimized'));
+  const visibleWindows = Array.from(openWindows.values()).filter(win => !win.el.classList.contains('minimized'));
+  const hasVisibleWindow = visibleWindows.length > 0;
+  const hasFullscreenWindow = visibleWindows.some(win => win.fullscreen);
   homeScreenEl.classList.toggle('dimmed', hasVisibleWindow);
+  screenEl.classList.toggle('app-open', hasFullscreenWindow);
   dockEl.querySelectorAll('.app-launch').forEach(button => {
     button.classList.toggle('running', openWindows.has(button.dataset.appId));
   });
@@ -627,7 +871,7 @@ function focusWindow(id) {
     return;
   }
   activeWindowId = id;
-  win.el.style.zIndex = String(++zCounter);
+  win.el.style.zIndex = win.fullscreen ? '100' : String(++zCounter);
 }
 
 function closeApp(id) {
@@ -660,9 +904,16 @@ function toggleMaximize(id) {
   if (!win) {
     return;
   }
-  win.maximized = !win.maximized;
-  win.el.classList.toggle('maximized', win.maximized);
+  if (settings.fullscreenApps) {
+    win.fullscreen = !win.fullscreen;
+    win.maximized = win.fullscreen;
+  } else {
+    win.fullscreen = false;
+    win.maximized = !win.maximized;
+  }
+  applyWindowMode(win);
   focusWindow(id);
+  updateWindowState();
 }
 
 function startDrag(event, id) {
@@ -670,7 +921,7 @@ function startDrag(event, id) {
     return;
   }
   const win = openWindows.get(id);
-  if (!win || win.maximized || win.el.classList.contains('minimized')) {
+  if (!win || win.fullscreen || win.maximized || win.el.classList.contains('minimized')) {
     return;
   }
   event.preventDefault();
@@ -704,24 +955,37 @@ function openApp(id) {
   if (!app) {
     return;
   }
+  hideControlCenter();
+  if (settings.fullscreenApps) {
+    minimizeOtherWindows(id);
+  }
   if (openWindows.has(id)) {
     const existing = openWindows.get(id);
     existing.el.classList.remove('minimized');
+    if (settings.fullscreenApps) {
+      existing.fullscreen = true;
+      existing.maximized = true;
+      applyWindowMode(existing);
+    }
     focusWindow(id);
     updateWindowState();
     return;
   }
 
   const el = document.createElement('section');
-  el.className = 'app-window';
+  const fullscreen = settings.fullscreenApps;
+  el.className = `app-window${fullscreen ? ' fullscreen maximized' : ''}`;
   el.dataset.appId = id;
   el.setAttribute('aria-label', app.name);
   el.innerHTML = `
     <header class="window-titlebar">
-      <div class="traffic-lights">
-        <button class="traffic-light close" data-window-action="close" aria-label="Закрыть" type="button"></button>
-        <button class="traffic-light minimize" data-window-action="minimize" aria-label="Свернуть" type="button"></button>
-        <button class="traffic-light maximize" data-window-action="maximize" aria-label="Развернуть" type="button"></button>
+      <div class="window-leading">
+        <div class="traffic-lights">
+          <button class="traffic-light close" data-window-action="close" aria-label="Закрыть" type="button"></button>
+          <button class="traffic-light minimize" data-window-action="minimize" aria-label="Свернуть" type="button"></button>
+          <button class="traffic-light maximize" data-window-action="maximize" aria-label="Развернуть" type="button"></button>
+        </div>
+        <button class="mobile-back" data-window-action="home" aria-label="Назад на домашний экран" type="button">‹</button>
       </div>
       <span class="window-title">${app.name}</span>
       <span></span>
@@ -740,7 +1004,7 @@ function openApp(id) {
   el.style.top = `${top}px`;
   windowsLayerEl.appendChild(el);
 
-  const win = { el, app, maximized: false };
+  const win = { el, app, maximized: fullscreen, fullscreen };
   openWindows.set(id, win);
   app.mount(el.querySelector('.window-content'));
 
@@ -762,6 +1026,8 @@ function openApp(id) {
         minimizeApp(id);
       } else if (action === 'maximize') {
         toggleMaximize(id);
+      } else if (action === 'home') {
+        goHome();
       }
     });
   });
@@ -778,18 +1044,65 @@ document.addEventListener('click', event => {
 });
 
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && activeWindowId) {
+  if (event.key !== 'Escape') {
+    return;
+  }
+  if (!controlCenterEl.hidden) {
+    hideControlCenter();
+  } else if (activeWindowId) {
     minimizeApp(activeWindowId);
   }
 });
 
-homeIndicatorEl.addEventListener('click', () => {
-  openWindows.forEach(win => win.el.classList.add('minimized'));
-  activeWindowId = null;
-  updateWindowState();
+homeIndicatorEl.addEventListener('click', goHome);
+
+controlCenterButtonEl.addEventListener('click', event => {
+  event.stopPropagation();
+  const opening = controlCenterEl.hidden;
+  controlCenterEl.hidden = !opening;
+  controlCenterButtonEl.setAttribute('aria-expanded', String(opening));
+  if (opening) {
+    renderControlCenter();
+  }
+});
+
+controlCenterEl.addEventListener('click', event => {
+  if (event.target.closest('[data-control-action="close"]')) {
+    hideControlCenter();
+    return;
+  }
+  const toggle = event.target.closest('[data-control-toggle]');
+  if (toggle) {
+    toggleSystemSetting(toggle.dataset.controlToggle);
+    renderControlCenter();
+  }
+});
+
+controlCenterEl.addEventListener('input', event => {
+  const range = event.target.closest('[data-control-range]');
+  if (!range) {
+    return;
+  }
+  const key = range.dataset.controlRange;
+  settings[key] = Number(range.value);
+  if (key === 'volume' && settings.volume > 0) {
+    settings.sound = true;
+  }
+  applySettings();
+  const output = range.closest('.control-slider').querySelector('output');
+  if (output) {
+    output.textContent = `${settings[key]}%`;
+  }
+});
+
+document.addEventListener('click', event => {
+  if (!controlCenterEl.hidden && !event.target.closest('#controlCenter') && !event.target.closest('#controlCenterButton')) {
+    hideControlCenter();
+  }
 });
 
 renderLaunchers();
 applySettings();
+renderControlCenter();
 updateClocks();
 setInterval(updateClocks, 1000);
